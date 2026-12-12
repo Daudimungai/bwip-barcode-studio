@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Barcode Studio - Pricing</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <style>
+    html, body {
+      height: auto;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    
+    .pricing-container {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #090d16 0%, #1a1f35 100%);
+      padding: 40px 20px;
+      padding-bottom: 60px;
+    }
+    
+    .pricing-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    
+    .pricing-header h1 {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+    
+    .pricing-header p {
+      color: var(--text-secondary);
+      font-size: 16px;
+    }
+    
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .pricing-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      transition: var(--transition-normal);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .pricing-card:hover {
+      border-color: var(--accent-primary);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-glow);
+    }
+    
+    .pricing-card.featured {
+      border: 2px solid var(--accent-primary);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, var(--bg-card) 100%);
+    }
+    
+    .pricing-card.featured::before {
+      content: 'MOST POPULAR';
+      position: absolute;
+      top: 12px;
+      right: -30px;
+      background: var(--accent-primary);
+      color: white;
+      padding: 4px 32px;
+      font-size: 11px;
+      font-weight: 700;
+      transform: rotate(45deg);
+    }
+    
+    .pricing-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: var(--radius-md);
+      background: var(--accent-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: white;
+      margin-bottom: 20px;
+    }
+    
+    .pricing-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+    
+    .pricing-price {
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    
+    .pricing-price span {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    
+    .pricing-description {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    
+    .pricing-features {
+      list-style: none;
+      margin-bottom: 32px;
+    }
+    
+    .pricing-features li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-primary);
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    
+    .pricing-features li i {
+      color: var(--success);
+      font-size: 18px;
+    }
+    
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent-primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-normal);
+    }
+    
+    .btn-primary:hover {
+      background: var(--accent-primary-hover);
+    }
+    
+    .btn-outline {
+      width: 100%;
+      padding: 14px;
+      background: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-normal);
+    }
+    
+    .btn-outline:hover {
+      background: var(--bg-input);
+      border-color: var(--accent-primary);
+    }
+    
+    .per-service-section {
+      max-width: 1200px;
+      margin: 48px auto;
+    }
+    
+    .section-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    
+    .service-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: center;
+    }
+    
+    .service-icon {
+      font-size: 32px;
+      color: var(--accent-primary);
+      margin-bottom: 12px;
+    }
+    
+    .service-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+    
+    .service-price {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent-primary);
+    }
+    
+    .service-price span {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="pricing-container">
+    <div class="pricing-header">
+      <h1><i class="ri-price-tag-3-line"></i> Choose Your Plan</h1>
+      <p>Simple, transparent pricing for everyone</p>
+    </div>
+    
+    <div class="pricing-grid">
+      <!-- Lifetime Plan -->
+      <div class="pricing-card featured">
+        <div class="pricing-icon">
+          <i class="ri-vip-crown-line"></i>
+        </div>
+        <h3 class="pricing-name">Lifetime Access</h3>
+        <div class="pricing-price">KES 4,500 <span>/lifetime</span></div>
+        <p class="pricing-description">One-time payment, unlimited access forever</p>
+        
+        <ul class="pricing-features">
+          <li><i class="ri-checkbox-circle-line"></i> Unlimited barcode generation</li>
+          <li><i class="ri-checkbox-circle-line"></i> All barcode types included</li>
+          <li><i class="ri-checkbox-circle-line"></i> Priority support</li>
+          <li><i class="ri-checkbox-circle-line"></i> No hidden fees</li>
+          <li><i class="ri-checkbox-circle-line"></i> Future updates included</li>
+        </ul>
+        
+        <button class="btn-primary" onclick="selectPlan('lifetime')">Choose Lifetime</button>
+      </div>
+      
+      <!-- Pay Per Service -->
+      <div class="pricing-card">
+        <div class="pricing-icon">
+          <i class="ri-shopping-cart-line"></i>
+        </div>
+        <h3 class="pricing-name">Pay Per Service</h3>
+        <div class="pricing-price">KES 750+ <span>/credit pack</span></div>
+        <p class="pricing-description">Buy prepaid credit packs and pay only for what you export</p>
+        
+        <ul class="pricing-features">
+          <li><i class="ri-checkbox-circle-line"></i> Starter Pack: 5 credits (KES 750)</li>
+          <li><i class="ri-checkbox-circle-line"></i> Standard Pack: 15 credits (KES 2,250)</li>
+          <li><i class="ri-checkbox-circle-line"></i> Pro Pack: 30 credits (KES 4,000)</li>
+          <li><i class="ri-checkbox-circle-line"></i> Free live preview before exporting</li>
+        </ul>
+
+        <div style="margin-bottom: 16px;">
+          <label for="creditPackSelect" style="display:block;font-size:13px;color:var(--text-secondary);margin-bottom:6px;">Select Credit Pack</label>
+          <select id="creditPackSelect" style="width:100%;padding:10px 12px;border-radius:8px;background:var(--bg-input);color:var(--text-primary);border:1px solid var(--border-color);">
+            <option value="credits_5">Starter Pack — 5 Credits (KES 750)</option>
+            <option value="credits_15">Standard Pack — 15 Credits (KES 2,250)</option>
+            <option value="credits_30">Pro Pack — 30 Credits (KES 4,000)</option>
+          </select>
+        </div>
+        
+        <button class="btn-outline" onclick="selectPlan(document.getElementById('creditPackSelect').value)">Choose Credit Pack</button>
+      </div>
+    </div>
+    
+    <!-- Per Service Pricing -->
+    <div class="per-service-section">
+      <h2 class="section-title"><i class="ri-price-tag-3-line"></i> Per Service Pricing</h2>
+      
+      <div class="service-grid">
+        <div class="service-card">
+          <div class="service-icon"><i class="ri-barcode-line"></i></div>
+          <div class="service-name">Regular Barcodes</div>
+          <div class="service-price">KES 150 <span>/code</span></div>
+        </div>
+
+        <div class="service-card">
+          <div class="service-icon"><i class="ri-id-card-line"></i></div>
+          <div class="service-name">DL PDF417</div>
+          <div class="service-price">KES 300 <span>/code</span></div>
+        </div>
+
+        <div class="service-card">
+          <div class="service-icon"><i class="ri-code-s-slash-line"></i></div>
+          <div class="service-name">Encoding</div>
+          <div class="service-price">KES 150 <span>/code</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    function selectPlan(plan) {
+      localStorage.setItem('selectedPlan', plan);
+      window.location.href = 'payment.html';
+    }
+  </script>
+</body>
+</html>

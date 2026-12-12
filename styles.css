@@ -1700,18 +1700,6 @@ body {
         grid-template-columns: 1fr !important;
     }
 }
-  border: 1px solid #d0d7de !important;
-  border-radius: 6px !important;
-  color: #1f2937 !important;
-  font-family: 'JetBrains Mono', 'Consolas', monospace !important;
-  font-size: 14.5px !important;
-  font-weight: 500;
-  padding: 9px 12px !important;
-  width: 100% !important;
-  outline: none !important;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02) !important;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
 
 .pro-select {
   background: #ffffff !important;
@@ -2640,4 +2628,200 @@ body.theme-light .decode-enhancement-badge {
   .print-label-cell {
     border: none !important;
   }
+}
+
+/* ==================== M-PESA PAYMENT VERIFICATION STYLES ==================== */
+.mpesa-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.mpesa-header {
+  margin-bottom: 24px;
+}
+
+.mpesa-title h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.mpesa-title p {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.mpesa-history-section {
+  margin-top: 32px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.section-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mpesa-history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.mpesa-history-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  transition: var(--transition-normal);
+}
+
+.mpesa-history-item:hover {
+  border-color: var(--accent-primary);
+  transform: translateY(-2px);
+}
+
+.history-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.transaction-code {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  letter-spacing: 1px;
+}
+
+.status-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  text-transform: uppercase;
+}
+
+.status-badge.success {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--success);
+}
+
+.status-badge.pending {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--warning);
+}
+
+.history-item-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.history-item-details span {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.history-item-details .amount {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.verification-status {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.status-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.status-icon.loading {
+  background: rgba(99, 102, 241, 0.15);
+  color: var(--accent-primary);
+}
+
+.status-icon.success {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--success);
+}
+
+.status-icon.error {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--danger);
+}
+
+.status-details h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.status-details p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.transaction-details {
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+/* ==================== USER INFO STYLES ==================== */
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+}
+
+.user-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.user-credits {
+  font-size: 12px;
+  color: var(--accent-primary);
+  font-weight: 600;
+  background: rgba(99, 102, 241, 0.1);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
 }

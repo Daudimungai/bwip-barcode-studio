@@ -578,7 +578,7 @@ document.addEventListener('DOMContentLoaded', () => {
       batchTextInput.value = 'ITEM-2026-001\nITEM-2026-002\nITEM-2026-003\nITEM-2026-004\nITEM-2026-005\nITEM-2026-006\nITEM-2026-007\nITEM-2026-008';
     });
 
-    batchProcessBtn.addEventListener('click', () => {
+    batchProcessBtn.addEventListener('click', async () => {
       const lines = batchTextInput.value.split('\n').map(l => l.trim()).filter(l => l.length > 0);
       if (lines.length === 0) {
         alert('Please enter at least one barcode payload line.');
@@ -586,6 +586,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const selectedSym = batchSymbologySelect.value;
+      const barcodeType = selectedSym === 'pdf417' ? 'dl_pdf417' : 'regular';
+      if (!(await authorizeBarcodeAction(barcodeType, lines.length))) {
+        return;
+      }
+
       batchGrid.innerHTML = '';
       state.batchItems = [];
 
@@ -623,11 +628,30 @@ document.addEventListener('DOMContentLoaded', () => {
       batchCountNum.textContent = state.batchItems.length;
       document.getElementById('batchDownloadZipBtn').disabled = state.batchItems.length === 0;
     });
+
+    const batchDownloadBtn = document.getElementById('batchDownloadZipBtn');
+    if (batchDownloadBtn) {
+      batchDownloadBtn.addEventListener('click', () => {
+        if (!state.batchItems || state.batchItems.length === 0) return;
+        state.batchItems.forEach((item, idx) => {
+          setTimeout(() => {
+            const link = document.createElement('a');
+            const safeName = item.text.replace(/[^a-z0-9_-]/gi, '_').slice(0, 32) || `item-${idx + 1}`;
+            link.download = `batch-${safeName}-${idx + 1}.png`;
+            link.href = item.dataUrl;
+            link.click();
+          }, idx * 120);
+        });
+        showToast(`Downloading ${state.batchItems.length} barcode PNGs...`);
+      });
+    }
   }
 
   // --- PRINT SHEET HANDLERS ---
   function bindPrintEvents() {
-    document.getElementById('triggerPrintBtn').addEventListener('click', () => {
+    document.getElementById('triggerPrintBtn').addEventListener('click', async () => {
+      const barcodeType = state.currentSymbology === 'pdf417' ? 'dl_pdf417' : 'regular';
+      if (!(await authorizeBarcodeAction(barcodeType))) return;
       window.print();
     });
 
@@ -655,7 +679,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --- EXPORT FUNCTIONS ---
-  function exportPNG() {
+  async function authorizeBarcodeAction(barcodeType = 'regular', count = 1) {
+    if (typeof Auth === 'undefined') return true;
+    return Auth.requireCreditsAndDeduct(barcodeType, count);
+  }
+
+  function triggerStudioPngDownload() {
     const dataUrl = barcodeCanvas.toDataURL('image/png');
     const link = document.createElement('a');
     link.download = `barcode-${state.currentSymbology}-${Date.now()}.png`;
@@ -663,7 +692,16 @@ document.addEventListener('DOMContentLoaded', () => {
     link.click();
   }
 
-  function exportSVG() {
+  async function exportPNG() {
+    const barcodeType = state.currentSymbology === 'pdf417' ? 'dl_pdf417' : 'regular';
+    if (!(await authorizeBarcodeAction(barcodeType))) return;
+    triggerStudioPngDownload();
+  }
+
+  async function exportSVG() {
+    const barcodeType = state.currentSymbology === 'pdf417' ? 'dl_pdf417' : 'regular';
+    if (!(await authorizeBarcodeAction(barcodeType))) return;
+
     try {
       const options = {
         bcid: state.currentSymbology,
@@ -694,7 +732,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function copyImageToClipboard() {
+  async function copyImageToClipboard() {
+    const barcodeType = state.currentSymbology === 'pdf417' ? 'dl_pdf417' : 'regular';
+    if (!(await authorizeBarcodeAction(barcodeType))) return;
+
     barcodeCanvas.toBlob(blob => {
       if (!blob) return;
       try {
@@ -702,15 +743,21 @@ document.addEventListener('DOMContentLoaded', () => {
           new ClipboardItem({ 'image/png': blob })
         ]).then(() => {
           showToast('Image copied to clipboard!');
+        }).catch(() => {
+          showToast('Clipboard copy failed. Downloading instead...');
+          triggerStudioPngDownload();
         });
       } catch (e) {
         showToast('Clipboard copy failed. Downloading instead...');
-        exportPNG();
+        triggerStudioPngDownload();
       }
     });
   }
 
-  function copySvgCode() {
+  async function copySvgCode() {
+    const barcodeType = state.currentSymbology === 'pdf417' ? 'dl_pdf417' : 'regular';
+    if (!(await authorizeBarcodeAction(barcodeType))) return;
+
     try {
       const svgString = bwipjs.toSVG({
         bcid: state.currentSymbology,
@@ -1194,14 +1241,15 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('Cleared all Driver License form fields');
   }
 
-  function copyRawAAMVA() {
+  async function copyRawAAMVA() {
+    if (!(await authorizeBarcodeAction('encoding'))) return;
     const text = document.getElementById('dlRawText').value;
     navigator.clipboard.writeText(text).then(() => {
       showToast('Raw AAMVA string copied to clipboard!');
     });
   }
 
-  function downloadDLPng() {
+  function triggerDLPngDownload() {
     const canvas = document.getElementById('dlBarcodeCanvas');
     const dataUrl = canvas.toDataURL('image/png');
     const link = document.createElement('a');
@@ -1211,7 +1259,13 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('Downloaded High-Res PNG Barcode!');
   }
 
-  function downloadDLSvg() {
+  async function downloadDLPng() {
+    if (!(await authorizeBarcodeAction('dl_pdf417'))) return;
+    triggerDLPngDownload();
+  }
+
+  async function downloadDLSvg() {
+    if (!(await authorizeBarcodeAction('dl_pdf417'))) return;
     const formData = getDLFormData();
     const rawAamva = buildAAMVAString(formData);
     try {
@@ -1238,7 +1292,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function copyDLImageToClipboard() {
+  async function copyDLImageToClipboard() {
+    if (!(await authorizeBarcodeAction('dl_pdf417'))) return;
     const canvas = document.getElementById('dlBarcodeCanvas');
     canvas.toBlob(blob => {
       if (!blob) return;
@@ -1247,9 +1302,11 @@ document.addEventListener('DOMContentLoaded', () => {
           new ClipboardItem({ 'image/png': blob })
         ]).then(() => {
           showToast('Copied Barcode Image to Clipboard!');
+        }).catch(() => {
+          triggerDLPngDownload();
         });
       } catch (e) {
-        downloadDLPng();
+        triggerDLPngDownload();
       }
     });
   }

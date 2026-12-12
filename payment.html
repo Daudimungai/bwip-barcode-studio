@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Barcode Studio - Payment</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <style>
+    html, body {
+      height: auto;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    
+    .payment-container {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #090d16 0%, #1a1f35 100%);
+      padding: 60px 20px;
+      padding-bottom: 80px;
+    }
+
+    .payment-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .payment-header {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .payment-header h1 {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .payment-header p {
+      color: var(--text-secondary);
+      font-size: 16px;
+      font-weight: 400;
+    }
+
+    .payment-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+    
+    .payment-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 28px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .payment-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-primary-hover));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .payment-card:hover {
+      border-color: var(--accent-primary);
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 20px rgba(99, 102, 241, 0.2);
+    }
+
+    .payment-card:hover::before {
+      opacity: 1;
+    }
+
+    .payment-card.selected {
+      border: 2px solid var(--accent-primary);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, var(--bg-card) 100%);
+    }
+
+    .payment-card.selected::before {
+      opacity: 1;
+    }
+    
+    .payment-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .payment-icon.mpesa {
+      background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+      color: white;
+    }
+
+    .payment-icon.bank {
+      background: linear-gradient(135deg, #2196F3 0%, #1565C0 100%);
+      color: white;
+    }
+
+    .payment-icon.paystack {
+      background: linear-gradient(135deg, #09B568 0%, #0A7E4C 100%);
+      color: white;
+    }
+
+    .payment-check {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: all 0.3s ease;
+    }
+
+    .payment-card.selected .payment-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+    
+    .payment-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .payment-description {
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .order-summary {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 40px;
+    }
+
+    .order-summary h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .payment-detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .payment-detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .payment-detail-label {
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .payment-detail-value {
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+      padding-top: 20px;
+      margin-top: 8px;
+    }
+
+    .summary-label {
+      color: var(--text-secondary);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .summary-value {
+      color: var(--text-primary);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .summary-total {
+      font-size: 28px;
+      color: var(--accent-primary);
+      font-weight: 800;
+    }
+
+    .payment-form-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 32px;
+      display: none;
+    }
+
+    .payment-form-section.active {
+      display: block;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 14px 18px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-size: 15px;
+      transition: var(--transition-normal);
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 16px;
+      background: var(--accent-primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-primary-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-mpesa {
+      background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+    }
+
+    .btn-mpesa:hover {
+      background: linear-gradient(135deg, #43A047 0%, #1B5E20 100%);
+      box-shadow: 0 8px 20px rgba(76, 175, 80, 0.4);
+    }
+
+    .btn-bank {
+      background: linear-gradient(135deg, #2196F3 0%, #1565C0 100%);
+    }
+
+    .btn-bank:hover {
+      background: linear-gradient(135deg, #1E88E5 0%, #0D47A1 100%);
+      box-shadow: 0 8px 20px rgba(33, 150, 243, 0.4);
+    }
+
+    .btn-paystack {
+      background: linear-gradient(135deg, #09B568 0%, #0A7E4C 100%);
+    }
+
+    .btn-paystack:hover {
+      background: linear-gradient(135deg, #08A35E 0%, #096B40 100%);
+      box-shadow: 0 8px 20px rgba(9, 181, 104, 0.4);
+    }
+    
+    .success-message {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      color: var(--success);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      margin-bottom: 20px;
+      display: none;
+    }
+    
+    .error-message {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: var(--danger);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      margin-bottom: 20px;
+      display: none;
+    }
+    
+    .mpesa-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    
+    .mpesa-logo-text {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .bank-logos {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    
+    .bank-logo {
+      background: var(--bg-input);
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="payment-container">
+    <div class="payment-wrapper">
+      <div class="payment-header">
+        <h1><i class="ri-secure-payment-line"></i> Complete Your Payment</h1>
+        <p>Choose your preferred payment method</p>
+      </div>
+
+      <div class="success-message" id="successMessage"></div>
+      <div class="error-message" id="errorMessage"></div>
+
+      <!-- Order Summary -->
+      <div class="order-summary">
+        <h3><i class="ri-shopping-bag-line"></i> Order Summary</h3>
+
+        <div class="summary-row">
+          <span class="summary-label">Plan</span>
+          <span class="summary-value" id="planName">Loading...</span>
+        </div>
+
+        <div class="summary-row" id="creditPackRow" style="display: none;">
+          <span class="summary-label">Credit Pack</span>
+          <select id="paymentPackSelect" onchange="changeCreditPack(this.value)" style="padding:8px 12px;border-radius:8px;background:var(--bg-input);color:var(--text-primary);border:1px solid var(--border-color);">
+            <option value="credits_5">5 Credits — KES 750</option>
+            <option value="credits_15">15 Credits — KES 2,250</option>
+            <option value="credits_30">30 Credits — KES 4,000</option>
+          </select>
+        </div>
+
+        <div class="summary-row">
+          <span class="summary-label">Type</span>
+          <span class="summary-value" id="planType">Loading...</span>
+        </div>
+
+        <div class="summary-row">
+          <span class="summary-label">Total</span>
+          <span class="summary-value summary-total" id="totalAmount">KES 0</span>
+        </div>
+      </div>
+
+      <!-- Payment Methods -->
+      <div class="payment-grid">
+        <!-- Card Payment -->
+        <div class="payment-card" onclick="selectPaymentMethod('card')">
+          <div class="payment-check"><i class="ri-check-line"></i></div>
+          <div class="payment-icon paystack">
+            <i class="ri-bank-card-line"></i>
+          </div>
+          <h3 class="payment-name">Card Payment</h3>
+          <p class="payment-description">Visa, Mastercard, Verve</p>
+        </div>
+
+        <!-- M-Pesa -->
+        <div class="payment-card" onclick="selectPaymentMethod('mpesa')">
+          <div class="payment-check"><i class="ri-check-line"></i></div>
+          <div class="payment-icon mpesa">
+            <i class="ri-smartphone-line"></i>
+          </div>
+          <h3 class="payment-name">M-Pesa</h3>
+          <p class="payment-description">Mobile money payment</p>
+        </div>
+
+        <!-- Bank Transfer -->
+        <div class="payment-card" onclick="selectPaymentMethod('bank')">
+          <div class="payment-check"><i class="ri-check-line"></i></div>
+          <div class="payment-icon bank">
+            <i class="ri-bank-line"></i>
+          </div>
+          <h3 class="payment-name">Bank Transfer</h3>
+          <p class="payment-description">Direct bank transfer</p>
+        </div>
+
+        <!-- USSD -->
+        <div class="payment-card" onclick="selectPaymentMethod('ussd')">
+          <div class="payment-check"><i class="ri-check-line"></i></div>
+          <div class="payment-icon" style="background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%); color: white;">
+            <i class="ri-phone-line"></i>
+          </div>
+          <h3 class="payment-name">USSD</h3>
+          <p class="payment-description">Dial to pay</p>
+        </div>
+      </div>
+
+      <!-- Card Payment Form -->
+      <div class="payment-form-section" id="cardForm">
+        <h3 style="font-size: 20px; font-weight: 700; color: var(--text-primary); margin-bottom: 24px;">
+          <i class="ri-bank-card-line"></i> Card Payment
+        </h3>
+        <p style="color: var(--text-secondary); margin-bottom: 20px;">
+          You will be prompted to enter your card details in a secure payment modal.
+        </p>
+        <button class="btn-primary btn-paystack" onclick="processPaystackPayment('card')">
+          <i class="ri-secure-payment-line"></i> Proceed to Card Payment
+        </button>
+      </div>
+
+      <!-- M-Pesa Form -->
+      <div class="payment-form-section" id="mpesaForm">
+        <h3 style="font-size: 20px; font-weight: 700; color: var(--text-primary); margin-bottom: 24px;">
+          <i class="ri-smartphone-line"></i> M-Pesa Payment
+        </h3>
+        <p style="color: var(--text-secondary); margin-bottom: 20px;">
+          You will be redirected to complete your M-Pesa payment.
+        </p>
+        <button class="btn-primary btn-mpesa" onclick="processPaystackPayment('mobile_money')">
+          <i class="ri-smartphone-line"></i> Proceed to M-Pesa Payment
+        </button>
+      </div>
+
+      <!-- Bank Transfer Form -->
+      <div class="payment-form-section" id="bankForm">
+        <h3 style="font-size: 20px; font-weight: 700; color: var(--text-primary); margin-bottom: 24px;">
+          <i class="ri-bank-line"></i> Bank Transfer
+        </h3>
+        <p style="color: var(--text-secondary); margin-bottom: 20px;">
+          Pay instantly with any <strong>Bank Debit Card (Visa/Mastercard)</strong>, or complete a direct bank transfer below.
+        </p>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <button class="btn-primary btn-bank" onclick="processPaystackPayment('card')">
+            <i class="ri-bank-card-line"></i> Pay with Bank Card
+          </button>
+          <button class="btn-primary" style="background: var(--bg-card); border: 1px solid var(--accent-primary); color: var(--text-primary);" onclick="toggleOtherMethods(); document.getElementById('otherMethodsSection').scrollIntoView({ behavior: 'smooth' });">
+            <i class="ri-file-list-line"></i> View Direct Bank Details
+          </button>
+        </div>
+      </div>
+
+      <!-- USSD / Mobile Money Form -->
+      <div class="payment-form-section" id="ussdForm">
+        <h3 style="font-size: 20px; font-weight: 700; color: var(--text-primary); margin-bottom: 24px;">
+          <i class="ri-phone-line"></i> Mobile / USSD Payment
+        </h3>
+        <p style="color: var(--text-secondary); margin-bottom: 20px;">
+          For Kenyan mobile lines, payments are handled seamlessly via <strong>M-Pesa STK Push</strong>. Click below to enter your phone number and approve via your M-Pesa PIN.
+        </p>
+        <button class="btn-primary" style="background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%);" onclick="processPaystackPayment('mobile_money')">
+          <i class="ri-smartphone-line"></i> Pay via Mobile Money (M-Pesa)
+        </button>
+      </div>
+
+      <!-- Other Payment Methods (Fallback) -->
+      <div style="margin-top: 40px;">
+        <button onclick="toggleOtherMethods()" style="background: none; border: none; color: var(--text-secondary); font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
+          <i class="ri-arrow-down-s-line" id="otherMethodsIcon"></i>
+          <span>Other Payment Methods (Manual)</span>
+        </button>
+
+        <div id="otherMethodsSection" style="display: none;">
+          <div class="order-summary" style="margin-bottom: 0;">
+            <h3 style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 20px;">
+              <i class="ri-error-warning-line"></i> Manual Payment Methods
+            </h3>
+            <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 24px;">
+              Use these methods only if the automated payment options above are not working for you.
+            </p>
+
+            <!-- Manual M-Pesa -->
+            <div style="margin-bottom: 24px; padding: 20px; background: var(--bg-input); border-radius: 12px;">
+              <h4 style="font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 12px;">
+                Manual M-Pesa Verification
+              </h4>
+              <div class="payment-details" style="margin-bottom: 16px;">
+                <div class="payment-detail-row">
+                  <span class="payment-detail-label">Paybill Number</span>
+                  <span class="payment-detail-value">174379</span>
+                </div>
+                <div class="payment-detail-row">
+                  <span class="payment-detail-label">Account Number</span>
+                  <span class="payment-detail-value">BARCODE</span>
+                </div>
+                <div class="payment-detail-row">
+                  <span class="payment-detail-label">Amount</span>
+                  <span class="payment-detail-value" id="manualMpesaAmount">$0.00</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" id="manualMpesaPhone" placeholder="2547XXXXXXXX" required>
+              </div>
+              <div class="form-group">
+                <label>Transaction Code (from M-Pesa SMS)</label>
+                <input type="text" id="manualMpesaTransactionCode" placeholder="e.g., QWE1234567" required>
+              </div>
+              <button class="btn-primary btn-mpesa" onclick="processMpesaPayment()">
+                <i class="ri-check-line"></i> Verify Manual M-Pesa Payment
+              </button>
+            </div>
+
+            <!-- Manual Bank Transfer -->
+            <div style="padding: 20px; background: var(--bg-input); border-radius: 12px;">
+              <h4 style="font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 12px;">
+                Manual Bank Transfer
+              </h4>
+              <div class="payment-details" style="margin-bottom: 16px;">
+                <div class="payment-detail-row">
+                  <span class="payment-detail-label">Bank Name</span>
+                  <span class="payment-detail-value">Equity Bank Kenya</span>
+                </div>
+                <div class="payment-detail-row">
+                  <span class="payment-detail-label">Account Name</span>
+                  <span class="payment-detail-value">Barcode Studio Ltd</span>
+                </div>
+                <div class="payment-detail-row">
+                  <span class="payment-detail-label">Account Number</span>
+                  <span class="payment-detail-value">0123456789</span>
+                </div>
+                <div class="payment-detail-row">
+                  <span class="payment-detail-label">Amount</span>
+                  <span class="payment-detail-value" id="manualBankAmount">$0.00</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Your Bank</label>
+                <input type="text" id="manualBankName" placeholder="Enter your bank name" required>
+              </div>
+              <div class="form-group">
+                <label>Transaction Reference / Slip Number</label>
+                <input type="text" id="manualBankTransactionRef" placeholder="Enter transaction reference" required>
+              </div>
+              <button class="btn-primary btn-bank" onclick="processBankPayment()">
+                <i class="ri-check-line"></i> Submit Manual Bank Transfer
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script src="js/config.js"></script>
+  <script>
+    let PAYSTACK_PUBLIC_KEY = '';
+
+    let plans = {
+      lifetime: {
+        id: 'lifetime',
+        name: 'Lifetime Access',
+        type: 'One-time payment',
+        amountKes: 4500
+      },
+      credits_5: {
+        id: 'credits_5',
+        name: 'Starter Pack (5 Credits)',
+        type: 'Pay Per Service',
+        amountKes: 750
+      },
+      credits_15: {
+        id: 'credits_15',
+        name: 'Standard Pack (15 Credits)',
+        type: 'Pay Per Service',
+        amountKes: 2250
+      },
+      credits_30: {
+        id: 'credits_30',
+        name: 'Pro Pack (30 Credits)',
+        type: 'Pay Per Service',
+        amountKes: 4000
+      }
+    };
+
+    let selectedPlan = localStorage.getItem('selectedPlan') || 'lifetime';
+    if (selectedPlan === 'per-service' || !plans[selectedPlan]) {
+      selectedPlan = selectedPlan === 'per-service' ? 'credits_5' : 'lifetime';
+      localStorage.setItem('selectedPlan', selectedPlan);
+    }
+
+    function renderSelectedPlan() {
+      const plan = plans[selectedPlan] || plans.lifetime;
+      const isCreditPack = selectedPlan !== 'lifetime';
+      document.getElementById('creditPackRow').style.display = isCreditPack ? 'flex' : 'none';
+      if (isCreditPack) {
+        document.getElementById('paymentPackSelect').value = selectedPlan;
+      }
+
+      document.getElementById('planName').textContent = plan.name;
+      document.getElementById('planType').textContent = plan.type;
+      document.getElementById('totalAmount').textContent = `KES ${Number(plan.amountKes).toLocaleString()}`;
+      document.getElementById('manualMpesaAmount').textContent = `KES ${Number(plan.amountKes).toLocaleString()}`;
+      document.getElementById('manualBankAmount').textContent = `KES ${Number(plan.amountKes).toLocaleString()}`;
+    }
+
+    function changeCreditPack(packId) {
+      if (plans[packId]) {
+        selectedPlan = packId;
+        localStorage.setItem('selectedPlan', packId);
+        renderSelectedPlan();
+      }
+    }
+
+    async function loadServerConfig() {
+      try {
+        const res = await apiFetch('/api/config');
+        if (!res.ok) return;
+        const cfg = await res.json();
+        if (cfg.paystackPublicKey) PAYSTACK_PUBLIC_KEY = cfg.paystackPublicKey;
+        if (cfg.plans) {
+          plans = cfg.plans;
+          renderSelectedPlan();
+        }
+      } catch (err) {
+        console.warn('Could not load remote payment config:', err);
+      }
+    }
+
+    renderSelectedPlan();
+    loadServerConfig();
+
+    const callbackError = new URLSearchParams(window.location.search).get('error');
+    if (callbackError) {
+      showError(callbackError);
+    }
+
+    // Payment method selection
+    function selectPaymentMethod(method) {
+      document.querySelectorAll('.payment-card').forEach(card => {
+        card.classList.remove('selected');
+      });
+
+      document.querySelectorAll('.payment-form-section').forEach(form => {
+        form.classList.remove('active');
+      });
+
+      event.currentTarget.classList.add('selected');
+      document.getElementById(`${method}Form`).classList.add('active');
+    }
+
+    function showError(message) {
+      const errorEl = document.getElementById('errorMessage');
+      errorEl.textContent = message;
+      errorEl.style.display = 'block';
+      document.getElementById('successMessage').style.display = 'none';
+    }
+
+    function showSuccess(message) {
+      const successEl = document.getElementById('successMessage');
+      successEl.textContent = message;
+      successEl.style.display = 'block';
+      document.getElementById('errorMessage').style.display = 'none';
+    }
+
+    function toggleOtherMethods() {
+      const section = document.getElementById('otherMethodsSection');
+      const icon = document.getElementById('otherMethodsIcon');
+
+      if (section.style.display === 'none') {
+        section.style.display = 'block';
+        icon.className = 'ri-arrow-up-s-line';
+      } else {
+        section.style.display = 'none';
+        icon.className = 'ri-arrow-down-s-line';
+      }
+    }
+
+    async function processMpesaPayment() {
+      const phone = document.getElementById('manualMpesaPhone').value.trim();
+      const transactionCode = document.getElementById('manualMpesaTransactionCode').value.trim().toUpperCase();
+      
+      if (!phone || !transactionCode) {
+        showError('Please fill in all M-Pesa fields');
+        return;
+      }
+      
+      const token = localStorage.getItem('token');
+      if (!token) {
+        showError('Please login first');
+        localStorage.setItem('redirectAfterLogin', 'payment.html');
+        window.location.href = 'auth.html';
+        return;
+      }
+      
+      try {
+        const response = await apiFetch('/api/payment/mpesa', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            plan: selectedPlan,
+            phone,
+            transactionCode
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          showSuccess(data.message || 'M-Pesa payment submitted.');
+          if (data.status === 'verified') {
+            setTimeout(() => {
+              window.location.href = 'index.html';
+            }, 2000);
+          }
+        } else {
+          showError(data.error || 'Payment submission failed');
+        }
+      } catch (error) {
+        showError('Network error. Please try again.');
+      }
+    }
+    
+    async function processBankPayment() {
+      const bankName = document.getElementById('manualBankName').value.trim();
+      const transactionRef = document.getElementById('manualBankTransactionRef').value.trim();
+      
+      if (!bankName || !transactionRef) {
+        showError('Please fill in all bank transfer fields');
+        return;
+      }
+      
+      const token = localStorage.getItem('token');
+      if (!token) {
+        showError('Please login first');
+        localStorage.setItem('redirectAfterLogin', 'payment.html');
+        window.location.href = 'auth.html';
+        return;
+      }
+      
+      try {
+        const response = await apiFetch('/api/payment/bank', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            plan: selectedPlan,
+            bankName,
+            transactionRef
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          showSuccess(data.message || 'Bank transfer submitted for verification.');
+        } else {
+          showError(data.error || 'Bank transfer submission failed');
+        }
+      } catch (error) {
+        showError('Network error. Please try again.');
+      }
+    }
+
+    async function processPaystackPayment(channel = 'card') {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        showError('Please login first');
+        localStorage.setItem('redirectAfterLogin', 'payment.html');
+        window.location.href = 'auth.html';
+        return;
+      }
+
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      const email = user.email;
+
+      if (!email) {
+        showError('User email not found. Please login again.');
+        return;
+      }
+
+      try {
+        const response = await apiFetch('/api/payment/paystack/initialize', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            plan: selectedPlan,
+            channel: channel
+          })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          if (!PAYSTACK_PUBLIC_KEY && data.authorization_url) {
+            window.location.href = data.authorization_url;
+            return;
+          }
+
+          let popupChannels = ['card', 'mobile_money'];
+          if (channel === 'card') {
+            popupChannels = ['card'];
+          } else if (channel === 'mobile_money' || channel === 'mpesa') {
+            popupChannels = ['mobile_money'];
+          }
+
+          const handler = PaystackPop.setup({
+            key: PAYSTACK_PUBLIC_KEY,
+            email: email,
+            amount: data.amount * 100,
+            currency: data.currency || 'KES',
+            ref: data.reference,
+            channels: popupChannels,
+            metadata: {
+              custom_fields: [
+                {
+                  display_name: 'Plan',
+                  variable_name: 'plan',
+                  value: selectedPlan
+                }
+              ]
+            },
+            callback: function(response) {
+              verifyPaystackPayment(response.reference);
+            },
+            onClose: function() {
+              console.log('Payment modal closed');
+            }
+          });
+
+          handler.openIframe();
+        } else {
+          showError(data.error || 'Payment initialization failed');
+        }
+      } catch (error) {
+        showError('Network error. Please try again.');
+      }
+    }
+
+    async function verifyPaystackPayment(reference) {
+      const token = localStorage.getItem('token');
+
+      try {
+        const response = await apiFetch('/api/payment/paystack/verify', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ reference })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          if (data.user) {
+            localStorage.setItem('user', JSON.stringify(data.user));
+          }
+          showSuccess('Payment verified successfully! Redirecting to dashboard...');
+          setTimeout(() => {
+            window.location.href = 'index.html';
+          }, 2000);
+        } else {
+          showError(data.error || 'Payment verification failed. Please contact support.');
+        }
+      } catch (error) {
+        showError('Network error during verification. Please try again.');
+      }
+    }
+  </script>
+</body>
+</html>

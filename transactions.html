@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Barcode Studio - Transactions</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <style>
+    html, body {
+      height: auto;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .transactions-container {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #090d16 0%, #1a1f35 100%);
+      padding: 60px 20px;
+      padding-bottom: 80px;
+    }
+
+    .transactions-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .transactions-header {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .transactions-header h1 {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .transactions-header p {
+      color: var(--text-secondary);
+      font-size: 16px;
+      font-weight: 400;
+    }
+
+    .transactions-table-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .transactions-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .transactions-table th {
+      background: var(--bg-input);
+      padding: 20px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .transactions-table td {
+      padding: 20px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-size: 15px;
+    }
+
+    .transactions-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .transactions-table tr:hover {
+      background: rgba(99, 102, 241, 0.05);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-badge.success,
+    .status-badge.verified {
+      background: rgba(16, 185, 129, 0.1);
+      color: #10b981;
+    }
+
+    .status-badge.pending {
+      background: rgba(245, 158, 11, 0.1);
+      color: #f59e0b;
+    }
+
+    .status-badge.failed {
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+    }
+
+    .payment-method {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .payment-method-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .payment-method-icon.card {
+      background: linear-gradient(135deg, #09B568 0%, #0A7E4C 100%);
+      color: white;
+    }
+
+    .payment-method-icon.mpesa {
+      background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+      color: white;
+    }
+
+    .payment-method-icon.bank {
+      background: linear-gradient(135deg, #2196F3 0%, #1565C0 100%);
+      color: white;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+    }
+
+    .empty-state i {
+      font-size: 64px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .empty-state h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      color: var(--text-secondary);
+      font-size: 15px;
+    }
+
+    .back-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 30px;
+    }
+
+    .back-button:hover {
+      border-color: var(--accent-primary);
+      background: rgba(99, 102, 241, 0.1);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="transactions-container">
+    <div class="transactions-wrapper">
+      <button class="back-button" onclick="window.location.href='index.html'">
+        <i class="ri-arrow-left-line"></i> Back to Dashboard
+      </button>
+
+      <div class="transactions-header">
+        <h1><i class="ri-history-line"></i> Transaction History</h1>
+        <p>View all your payment transactions</p>
+      </div>
+
+      <div class="transactions-table-container">
+        <table class="transactions-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Plan</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Status</th>
+              <th>Reference</th>
+            </tr>
+          </thead>
+          <tbody id="transactionsBody">
+            <tr>
+              <td colspan="6" class="loading">
+                <i class="ri-loader-4-line ri-spin"></i> Loading transactions...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script>
+    const token = localStorage.getItem('token');
+
+    if (!token) {
+      window.location.href = 'auth.html';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function loadTransactions() {
+      try {
+        const response = await apiFetch('/api/transactions', {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          displayTransactions(data.transactions);
+        } else {
+          displayError(data.error || 'Failed to load transactions');
+        }
+      } catch (error) {
+        displayError('Network error. Please try again.');
+      }
+    }
+
+    function displayTransactions(transactions) {
+      const tbody = document.getElementById('transactionsBody');
+
+      if (!transactions || transactions.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty-state">
+              <i class="ri-file-list-3-line"></i>
+              <h3>No transactions yet</h3>
+              <p>Your payment history will appear here</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = transactions.map(t => {
+        const method = t.payment_method || t.method || 'unknown';
+        const ref = t.transaction_ref || t.transaction_code || t.reference || '-';
+        const status = t.status || 'pending';
+        return `
+        <tr>
+          <td>${escapeHtml(formatDate(t.created_at))}</td>
+          <td>${escapeHtml(t.plan)}</td>
+          <td>KES ${Number(t.amount || 0).toLocaleString()}</td>
+          <td>
+            <div class="payment-method">
+              <div class="payment-method-icon ${escapeHtml(method)}">
+                <i class="${getMethodIcon(method)}"></i>
+              </div>
+              ${escapeHtml(capitalizeFirst(method))}
+            </div>
+          </td>
+          <td>
+            <span class="status-badge ${escapeHtml(status)}">
+              ${status === 'verified' ? '<i class="ri-check-line"></i>' : ''}
+              ${escapeHtml(capitalizeFirst(status))}
+            </span>
+          </td>
+          <td style="font-family: monospace; font-size: 13px;">${escapeHtml(ref)}</td>
+        </tr>
+      `;
+      }).join('');
+    }
+
+    function displayError(message) {
+      const tbody = document.getElementById('transactionsBody');
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" class="empty-state">
+            <i class="ri-error-warning-line"></i>
+            <h3>Error</h3>
+            <p>${message}</p>
+          </td>
+        </tr>
+      `;
+    }
+
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function getMethodIcon(method) {
+      switch (method) {
+        case 'card':
+        case 'paystack':
+          return 'ri-bank-card-line';
+        case 'mpesa':
+          return 'ri-smartphone-line';
+        case 'bank':
+          return 'ri-bank-line';
+        default:
+          return 'ri-money-dollar-circle-line';
+      }
+    }
+
+    function capitalizeFirst(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    // Load transactions on page load
+    loadTransactions();
+  </script>
+</body>
+</html>
