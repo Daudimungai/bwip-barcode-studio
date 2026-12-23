@@ -75,6 +75,7 @@ async function initializeTables() {
         plan TEXT DEFAULT 'free',
         credits REAL DEFAULT 0,
         lifetime_access INTEGER DEFAULT 0,
+        trial_ends_at DATETIME,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
       )`,
@@ -112,6 +113,11 @@ async function initializeTables() {
     'write'
   );
 
+  // Idempotent migration for existing databases missing trial_ends_at
+  try {
+    await client.execute('ALTER TABLE users ADD COLUMN trial_ends_at DATETIME');
+  } catch (_) {}
+
   console.log(
     TURSO_DATABASE_URL
       ? `Connected to Turso database (${TURSO_DATABASE_URL})`
@@ -134,15 +140,30 @@ function getBarcodeCost(barcodeType) {
   return BARCODE_COSTS[barcodeType] || BARCODE_COSTS.regular;
 }
 
+const TRIAL_DAYS = 7;
+
+function formatUtcSqliteDatetime(date) {
+  return date.toISOString().slice(0, 19).replace('T', ' ');
+}
+
+function isTrialActive(user) {
+  if (!user || !user.trial_ends_at) return false;
+  const raw = String(user.trial_ends_at).trim();
+  const iso = raw.includes('T') ? raw : `${raw.replace(' ', 'T')}Z`;
+  const expiresMs = Date.parse(iso);
+  return Number.isFinite(expiresMs) && expiresMs > Date.now();
+}
+
 const User = {
   create: async (name, email, password) => {
     const normalizedEmail = String(email).trim().toLowerCase();
     const trimmedName = String(name).trim();
     const hashedPassword = bcrypt.hashSync(password, 10);
+    const trialEndsAt = formatUtcSqliteDatetime(new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000));
 
     const { lastID } = await executeWrite(
-      'INSERT INTO users (name, email, password) VALUES (?, ?, ?)',
-      [trimmedName, normalizedEmail, hashedPassword]
+      'INSERT INTO users (name, email, password, trial_ends_at) VALUES (?, ?, ?, ?)',
+      [trimmedName, normalizedEmail, hashedPassword, trialEndsAt]
     );
 
     return {
@@ -151,7 +172,8 @@ const User = {
       email: normalizedEmail,
       plan: 'free',
       credits: 0,
-      lifetime_access: 0
+      lifetime_access: 0,
+      trial_ends_at: trialEndsAt
     };
   },
 
@@ -204,13 +226,23 @@ const User = {
   canGenerateBarcode: async (userId, barcodeType, count = 1) => {
     const user = await User.findById(userId);
     if (!user) {
-      return { canGenerate: false, credits: 0, lifetimeAccess: false, requiredCredits: 0 };
+      return {
+        canGenerate: false,
+        credits: 0,
+        lifetimeAccess: false,
+        trialActive: false,
+        trialEndsAt: null,
+        requiredCredits: 0
+      };
     }
-    if (user.lifetime_access === 1) {
+    const trialActive = isTrialActive(user);
+    if (user.lifetime_access === 1 || trialActive) {
       return {
         canGenerate: true,
         credits: user.credits,
-        lifetimeAccess: true,
+        lifetimeAccess: user.lifetime_access === 1,
+        trialActive,
+        trialEndsAt: user.trial_ends_at || null,
         requiredCredits: 0
       };
     }
@@ -220,6 +252,8 @@ const User = {
       canGenerate: user.credits >= requiredCredits,
       credits: user.credits,
       lifetimeAccess: false,
+      trialActive: false,
+      trialEndsAt: user.trial_ends_at || null,
       requiredCredits
     };
   },
@@ -322,5 +356,6 @@ module.exports = {
   Payment,
   PasswordReset,
   BARCODE_COSTS,
-  getBarcodeCost
+  getBarcodeCost,
+  isTrialActive
 };

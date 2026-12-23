@@ -55,6 +55,11 @@ const Auth = {
         if (userCredits) {
           if (user.lifetime_access === 1) {
             userCredits.textContent = 'Lifetime';
+          } else if (user.trial_active) {
+            const rawEnd = user.trial_ends_at ? String(user.trial_ends_at) : '';
+            const endIso = rawEnd.includes('T') ? rawEnd : `${rawEnd.replace(' ', 'T')}Z`;
+            const daysLeft = Math.max(1, Math.ceil((Date.parse(endIso) - Date.now()) / (24 * 60 * 60 * 1000)));
+            userCredits.textContent = `7-Day Trial (${daysLeft}d left)`;
           } else {
             userCredits.textContent = `${Number(user.credits).toFixed(2).replace(/\.00$/, '')} credits`;
           }
@@ -206,8 +211,9 @@ const Auth = {
           }
           <p>Available plans:</p>
           <ul>
+            <li><strong>Free Tier:</strong> 7-day free trial included on new accounts</li>
+            <li><strong>Basic Pack:</strong> KES 450 for 3 credits (packs up to KES 4,000)</li>
             <li><strong>Lifetime Access:</strong> KES 4,500 one-time payment for unlimited access</li>
-            <li><strong>Pay Per Service:</strong> Credit packs starting from KES 750 (5 credits)</li>
           </ul>
         </div>
         <div class="modal-footer">

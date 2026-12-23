@@ -416,6 +416,7 @@
         <div class="summary-row" id="creditPackRow" style="display: none;">
           <span class="summary-label">Credit Pack</span>
           <select id="paymentPackSelect" onchange="changeCreditPack(this.value)" style="padding:8px 12px;border-radius:8px;background:var(--bg-input);color:var(--text-primary);border:1px solid var(--border-color);">
+            <option value="basic">Basic Pack — 3 Credits (KES 450)</option>
             <option value="credits_5">5 Credits — KES 750</option>
             <option value="credits_15">15 Credits — KES 2,250</option>
             <option value="credits_30">30 Credits — KES 4,000</option>
@@ -632,6 +633,12 @@
         name: 'Lifetime Access',
         type: 'One-time payment',
         amountKes: 4500
+      },
+      basic: {
+        id: 'basic',
+        name: 'Basic Pack (3 Credits)',
+        type: 'Pay Per Service',
+        amountKes: 450
       },
       credits_5: {
         id: 'credits_5',

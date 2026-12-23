@@ -10,7 +10,8 @@ const {
   Payment,
   PasswordReset,
   BARCODE_COSTS,
-  getBarcodeCost
+  getBarcodeCost,
+  isTrialActive
 } = require('./js/database');
 
 const app = express();
@@ -40,6 +41,14 @@ const PLANS = {
     amountKes: 4500,
     credits: 0,
     lifetimeAccess: true
+  },
+  basic: {
+    id: 'basic',
+    name: 'Basic Pack (3 Credits)',
+    type: 'Pay Per Service',
+    amountKes: 450,
+    credits: 3,
+    lifetimeAccess: false
   },
   credits_5: {
     id: 'credits_5',
@@ -223,6 +232,20 @@ function getFrontendBase(req) {
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
+}
+
+function serializeUser(user) {
+  if (!user) return null;
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    plan: user.plan,
+    credits: user.credits,
+    lifetime_access: user.lifetime_access,
+    trial_active: isTrialActive(user),
+    trial_ends_at: user.trial_ends_at || null
+  };
 }
 
 function resolvePlan(planId) {
@@ -421,14 +444,7 @@ app.post('/api/auth/signup', async (req, res) => {
     return res.json({
       success: true,
       token,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        plan: user.plan,
-        credits: user.credits,
-        lifetime_access: user.lifetime_access
-      }
+      user: serializeUser(user)
     });
   } catch (error) {
     console.error('Signup error:', error);
@@ -454,14 +470,7 @@ app.post('/api/auth/login', async (req, res) => {
     return res.json({
       success: true,
       token,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        plan: user.plan,
-        credits: user.credits,
-        lifetime_access: user.lifetime_access
-      }
+      user: serializeUser(user)
     });
   } catch (error) {
     console.error('Login error:', error);
@@ -539,14 +548,7 @@ app.get('/api/auth/me', authenticateToken, async (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    return res.json({
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      plan: user.plan,
-      credits: user.credits,
-      lifetime_access: user.lifetime_access
-    });
+    return res.json(serializeUser(user));
   } catch (error) {
     console.error('Get user error:', error);
     return res.status(500).json({ error: 'Failed to get user data' });
@@ -858,16 +860,7 @@ app.post('/api/payment/paystack/verify', authenticateToken, async (req, res) => 
       success: true,
       message: result.alreadyVerified ? 'Payment already verified' : 'Payment verified successfully',
       alreadyVerified: result.alreadyVerified,
-      user: updatedUser
-        ? {
-            id: updatedUser.id,
-            name: updatedUser.name,
-            email: updatedUser.email,
-            plan: updatedUser.plan,
-            credits: updatedUser.credits,
-            lifetime_access: updatedUser.lifetime_access
-          }
-        : null
+      user: serializeUser(updatedUser)
     });
   } catch (error) {
     console.error('Paystack verification error:', error);
@@ -890,6 +883,8 @@ app.post('/api/barcode/check-credits', authenticateToken, async (req, res) => {
       canGenerate: check.canGenerate,
       credits: check.credits,
       lifetime_access: check.lifetimeAccess,
+      trial_active: check.trialActive,
+      trial_ends_at: check.trialEndsAt,
       requiredCredits: check.requiredCredits
     });
   } catch (error) {
@@ -911,11 +906,13 @@ app.post('/api/barcode/deduct-credits', authenticateToken, async (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    if (user.lifetime_access === 1) {
+    if (user.lifetime_access === 1 || isTrialActive(user)) {
       await User.recordUsage(user.id, `${barcodeType}${parsedCount > 1 ? `x${parsedCount}` : ''}`, 0);
       return res.json({
         success: true,
-        lifetime_access: true,
+        lifetime_access: user.lifetime_access === 1,
+        trial_active: isTrialActive(user),
+        trial_ends_at: user.trial_ends_at || null,
         deductedCredits: 0,
         remainingCredits: user.credits
       });

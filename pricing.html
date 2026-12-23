@@ -232,6 +232,44 @@
     </div>
     
     <div class="pricing-grid">
+      <!-- Free Tier (7-Day Trial) -->
+      <div class="pricing-card">
+        <div class="pricing-icon">
+          <i class="ri-gift-line"></i>
+        </div>
+        <h3 class="pricing-name">Free Tier</h3>
+        <div class="pricing-price">KES 0 <span>/7 days</span></div>
+        <p class="pricing-description">7-day free trial included with every new account</p>
+
+        <ul class="pricing-features">
+          <li><i class="ri-checkbox-circle-line"></i> Free barcode exports for 7 days</li>
+          <li><i class="ri-checkbox-circle-line"></i> All 100+ barcode symbologies</li>
+          <li><i class="ri-checkbox-circle-line"></i> Live preview &amp; AAMVA DL Builder</li>
+          <li><i class="ri-checkbox-circle-line"></i> No card required to start</li>
+        </ul>
+
+        <button class="btn-outline" onclick="startFreeTrial()">Start 7-Day Free Trial</button>
+      </div>
+
+      <!-- Basic Pack -->
+      <div class="pricing-card">
+        <div class="pricing-icon">
+          <i class="ri-flashlight-line"></i>
+        </div>
+        <h3 class="pricing-name">Basic Pack</h3>
+        <div class="pricing-price">KES 450 <span>/3 credits</span></div>
+        <p class="pricing-description">Affordable starter pack after your 7-day free tier</p>
+
+        <ul class="pricing-features">
+          <li><i class="ri-checkbox-circle-line"></i> 3 export credits (KES 150/credit)</li>
+          <li><i class="ri-checkbox-circle-line"></i> Regular, Encoding &amp; DL PDF417</li>
+          <li><i class="ri-checkbox-circle-line"></i> Credits never expire</li>
+          <li><i class="ri-checkbox-circle-line"></i> Instant M-Pesa &amp; Card checkout</li>
+        </ul>
+
+        <button class="btn-outline" onclick="selectPlan('basic')">Choose Basic</button>
+      </div>
+
       <!-- Lifetime Plan -->
       <div class="pricing-card featured">
         <div class="pricing-icon">
@@ -262,6 +300,7 @@
         <p class="pricing-description">Buy prepaid credit packs and pay only for what you export</p>
         
         <ul class="pricing-features">
+          <li><i class="ri-checkbox-circle-line"></i> Basic Pack: 3 credits (KES 450)</li>
           <li><i class="ri-checkbox-circle-line"></i> Starter Pack: 5 credits (KES 750)</li>
           <li><i class="ri-checkbox-circle-line"></i> Standard Pack: 15 credits (KES 2,250)</li>
           <li><i class="ri-checkbox-circle-line"></i> Pro Pack: 30 credits (KES 4,000)</li>
@@ -271,6 +310,7 @@
         <div style="margin-bottom: 16px;">
           <label for="creditPackSelect" style="display:block;font-size:13px;color:var(--text-secondary);margin-bottom:6px;">Select Credit Pack</label>
           <select id="creditPackSelect" style="width:100%;padding:10px 12px;border-radius:8px;background:var(--bg-input);color:var(--text-primary);border:1px solid var(--border-color);">
+            <option value="basic">Basic Pack — 3 Credits (KES 450)</option>
             <option value="credits_5">Starter Pack — 5 Credits (KES 750)</option>
             <option value="credits_15">Standard Pack — 15 Credits (KES 2,250)</option>
             <option value="credits_30">Pro Pack — 30 Credits (KES 4,000)</option>
@@ -311,6 +351,15 @@
     function selectPlan(plan) {
       localStorage.setItem('selectedPlan', plan);
       window.location.href = 'payment.html';
+    }
+
+    function startFreeTrial() {
+      if (localStorage.getItem('token')) {
+        window.location.href = 'index.html';
+      } else {
+        localStorage.setItem('redirectAfterLogin', 'index.html');
+        window.location.href = 'auth.html';
+      }
     }
   </script>
 </body>
