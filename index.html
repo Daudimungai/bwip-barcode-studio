@@ -39,7 +39,10 @@
 
     <!-- MAIN TAB NAVIGATION -->
     <nav class="app-nav">
-      <button class="nav-tab active" data-tab="studio">
+      <button class="nav-tab active" data-tab="dlbuilder">
+        <i class="ri-id-card-line"></i> AAMVA DL Builder
+      </button>
+      <button class="nav-tab" data-tab="studio">
         <i class="ri-edit-box-line"></i> Studio Generator
       </button>
       <button class="nav-tab" data-tab="presets">
@@ -50,10 +53,6 @@
       </button>
       <button class="nav-tab" data-tab="print">
         <i class="ri-printer-line"></i> Print Sheet
-      </button>
-
-      <button class="nav-tab" data-tab="dlbuilder">
-        <i class="ri-id-card-line"></i> AAMVA DL Builder
       </button>
       <button class="nav-tab" data-tab="decoder">
         <i class="ri-scan-line"></i> Decoder
@@ -94,7 +93,7 @@
   <main class="app-container">
 
     <!-- ==================== TAB 1: STUDIO GENERATOR ==================== -->
-    <div class="tab-pane active" id="tab-studio">
+    <div class="tab-pane hidden" id="tab-studio">
       <div class="studio-layout">
         
         <!-- SIDEBAR CONTROLS -->
@@ -588,14 +587,14 @@
     </div>
 
 
-    <!-- ==================== TAB: AAMVA DL BUILDER (pdf417.pro Style) ==================== -->
-    <div class="tab-pane hidden" id="tab-dlbuilder">
+    <!-- ==================== TAB: AAMVA DL BUILDER ==================== -->
+    <div class="tab-pane active" id="tab-dlbuilder">
       <div class="dl-pro-container">
         
         <!-- TOP TOOLBAR -->
         <div class="dl-pro-header">
           <div class="dl-pro-title">
-            <h2><i class="ri-id-card-line"></i> AAMVA Driver License Barcode Generator (pdf417.pro)</h2>
+            <h2><i class="ri-id-card-line"></i> AAMVA Driver License Barcode Generator</h2>
             <p class="section-desc">Generate AAMVA PDF417 Driver License barcodes with exact field formats & optical scanner compliance.</p>
           </div>
 
