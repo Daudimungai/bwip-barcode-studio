@@ -1311,38 +1311,47 @@
           }
 
           if (typeof PaystackPop !== 'undefined' && cfg.paystackPublicKey && user.email) {
-            const handler = PaystackPop.setup({
-              key: cfg.paystackPublicKey,
-              email: user.email,
-              amount: data.amount * 100,
-              currency: data.currency || 'KES',
-              ref: data.reference,
-              channels: [channel === 'card' ? 'card' : 'mobile_money'],
-              callback: async function (resp) {
-                const vRes = await apiFetch('/api/payment/paystack/verify', {
-                  method: 'POST',
-                  headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`
-                  },
-                  body: JSON.stringify({ reference: resp.reference })
-                });
-                const vData = await vRes.json().catch(() => ({}));
-                if (vRes.ok && vData.success) {
-                  if (vData.user) localStorage.setItem('user', JSON.stringify(vData.user));
-                  if (typeof Auth !== 'undefined') Auth.updateUserInfo();
-                  showStatus('Payment verified! Your credits have been updated.', false);
-                } else {
-                  showStatus(vData.error || 'Verification failed', true);
+            try {
+              const handler = PaystackPop.setup({
+                key: cfg.paystackPublicKey,
+                email: user.email,
+                amount: data.amount * 100,
+                currency: data.currency || 'KES',
+                ref: data.reference,
+                channels: [channel === 'card' ? 'card' : 'mobile_money'],
+                callback: async function (resp) {
+                  const vRes = await apiFetch('/api/payment/paystack/verify', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ reference: resp.reference })
+                  });
+                  const vData = await vRes.json().catch(() => ({}));
+                  if (vRes.ok && vData.success) {
+                    if (vData.user) localStorage.setItem('user', JSON.stringify(vData.user));
+                    if (typeof Auth !== 'undefined') Auth.updateUserInfo();
+                    showStatus('Payment verified! Your credits have been updated.', false);
+                  } else {
+                    showStatus(vData.error || 'Verification failed', true);
+                  }
                 }
-              }
-            });
-            handler.openIframe();
-          } else if (data.authorization_url) {
+              });
+              handler.openIframe();
+              return;
+            } catch (popupErr) {
+              console.warn('PaystackPop fallback to redirect:', popupErr);
+            }
+          }
+          if (data.authorization_url) {
             window.location.href = data.authorization_url;
+          } else {
+            showStatus('Checkout URL was not returned by the server.', true);
           }
         } catch (err) {
-          showStatus('Network error while starting payment. Please try again.', true);
+          console.error('Payment start error:', err);
+          showStatus(err?.message || 'Network error while starting payment. Please try again.', true);
         }
       }
 
