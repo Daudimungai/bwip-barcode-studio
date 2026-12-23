@@ -1,5 +1,5 @@
 /**
- * VibeCode Studio - Main Application Logic
+ * BarCraft - Main Application Logic
  * Integrates bwip-js rendering, options customization, presets, batch engine,
  * optical scannability checker, print sheet layout, export functions, and history.
  */
@@ -1374,10 +1374,10 @@ document.addEventListener('DOMContentLoaded', () => {
       chip.addEventListener('click', () => {
         const type = chip.getAttribute('data-preset');
         let sample = '';
-        if (type === 'url') sample = 'https://vibecode.studio';
+        if (type === 'url') sample = 'https://barcraft.app';
         else if (type === 'wifi') sample = 'WIFI:S:Home_Network_5G;T:WPA;P:secretPass123;;';
         else if (type === 'vcard') sample = 'BEGIN:VCARD\nVERSION:3.0\nN:Smith;Alex\nFN:Alex Smith\nTEL:+15550199\nEND:VCARD';
-        else if (type === 'email') sample = 'MATMSG:TO:support@vibecode.studio;SUB:Hello;BODY:Scanned payload text;;';
+        else if (type === 'email') sample = 'MATMSG:TO:hello@barcraft.app;SUB:Hello;BODY:Scanned payload text;;';
 
         if (sample) {
           barcodeInput.value = sample;

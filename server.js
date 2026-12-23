@@ -1034,8 +1034,7 @@ if (require.main === module) {
   dbReady.then(() => {
     app.listen(PORT, () => {
       console.log(`====================================================`);
-      console.log(`🚀 VibeCode BWIP Barcode Studio running!`);
-      console.log(`🌐 Local URL: http://localhost:${PORT}`);
+      console.log(`BarCraft server running on http://localhost:${PORT}`);
       console.log(`====================================================`);
     });
   });

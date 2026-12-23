@@ -1,5 +1,5 @@
 /**
- * VibeCode Studio – ZXing Barcode Decoder
+ * BarCraft – ZXing Barcode Decoder
  * Uses @zxing/library UMD → window.ZXing
  * Exports: initDecoder()
  */
