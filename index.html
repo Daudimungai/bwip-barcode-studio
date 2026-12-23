@@ -59,7 +59,7 @@
         <i class="ri-scan-line"></i> Decoder
       </button>
       <button class="nav-tab" data-tab="mpesa">
-        <i class="ri-money-dollar-circle-line"></i> M-Pesa Payment
+        <i class="ri-smartphone-line"></i> M-Pesa &amp; Plans
       </button>
       <button class="nav-tab" onclick="window.location.href='transactions.html'">
         <i class="ri-file-list-3-line"></i> Transactions
@@ -1077,88 +1077,47 @@
     </div>
 
 
-    <!-- ==================== TAB: M-PESA PAYMENT VERIFICATION ==================== -->
+    <!-- ==================== TAB: M-PESA & PLANS ==================== -->
     <div class="tab-pane hidden" id="tab-mpesa">
       <div class="mpesa-container">
-        
-        <!-- PAYMENT INFO HEADER -->
+
         <div class="mpesa-header">
           <div class="mpesa-title">
-            <h2><i class="ri-money-dollar-circle-line"></i> M-Pesa Payment Verification</h2>
-            <p class="section-desc">Verify M-Pesa payments by scanning or entering transaction codes</p>
+            <h2><i class="ri-smartphone-line"></i> M-Pesa STK Push &amp; Credit Packs</h2>
+            <p class="section-desc">Top up export credits or unlock Lifetime Access via M-Pesa STK Push or Card</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="pricing.html" class="btn btn-secondary btn-sm"><i class="ri-price-tag-3-line"></i> View All Plans</a>
+            <a href="transactions.html" class="btn btn-secondary btn-sm"><i class="ri-file-list-3-line"></i> Billing History</a>
           </div>
         </div>
 
-        <!-- PAYMENT DETAILS CARD -->
-        <div class="card">
-          <div class="row row1">
-            <div class="field">
-              <label>Paybill Number</label>
-              <input id="mpesaPaybill" value="174379" placeholder="Enter Paybill Number">
-            </div>
-            <div class="field">
-              <label>Account Number</label>
-              <input id="mpesaAccount" value="YOUR_ACCOUNT" placeholder="Enter Account Number">
-            </div>
-            <div class="field">
-              <label>Amount (KES)</label>
-              <input id="mpesaAmount" type="number" placeholder="Expected Amount">
-            </div>
-            <div class="field">
-              <label>Phone Number</label>
-              <input id="mpesaPhone" placeholder="2547XXXXXXXX">
-            </div>
-          </div>
-        </div>
-
-        <!-- TRANSACTION CODE VERIFICATION -->
-        <div class="card">
-          <div class="row row1">
+        <div class="card" style="padding:24px;">
+          <div class="row row1" style="gap:16px;align-items:end;">
             <div class="field" style="grid-column: span 2;">
-              <label>M-Pesa Transaction Code (M-Pesa Receipt Number)</label>
-              <input id="mpesaTransactionCode" placeholder="e.g., QWE1234567" style="font-size: 18px; letter-spacing: 2px;">
+              <label for="dashPlanSelect">Select Plan or Credit Pack</label>
+              <select id="dashPlanSelect" class="form-select">
+                <option value="basic">Basic Pack — 3 Credits (KES 450)</option>
+                <option value="credits_5">Starter Pack — 5 Credits (KES 750)</option>
+                <option value="credits_15">Standard Pack — 15 Credits (KES 2,250)</option>
+                <option value="credits_30">Pro Pack — 30 Credits (KES 4,000)</option>
+                <option value="lifetime">Lifetime Access — Unlimited (KES 4,500)</option>
+              </select>
             </div>
             <div class="field">
               <label>&nbsp;</label>
-              <button id="verifyMpesaBtn" class="btn btn-primary" style="height: 40px;">
-                <i class="ri-check-line"></i> Verify Payment
+              <button id="dashPayMpesaBtn" type="button" class="btn btn-primary" style="width:100%;height:42px;background:#10b981;border-color:#10b981;">
+                <i class="ri-smartphone-line"></i> Pay with M-Pesa STK Push
               </button>
             </div>
             <div class="field">
               <label>&nbsp;</label>
-              <button id="scanMpesaBtn" class="btn btn-secondary" style="height: 40px;">
-                <i class="ri-qr-scan-2-line"></i> Scan SMS
+              <button id="dashPayCardBtn" type="button" class="btn btn-primary" style="width:100%;height:42px;">
+                <i class="ri-bank-card-line"></i> Pay with Card
               </button>
             </div>
           </div>
-        </div>
-
-        <!-- VERIFICATION RESULT -->
-        <div id="mpesaVerificationResult" class="card hidden">
-          <div class="verification-status" id="verificationStatus">
-            <div class="status-icon" id="statusIcon">
-              <i class="ri-loader-4-line ri-spin"></i>
-            </div>
-            <div class="status-details">
-              <h3 id="statusTitle">Verifying...</h3>
-              <p id="statusMessage">Please wait while we verify the transaction</p>
-              <div class="transaction-details" id="transactionDetails"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- PAYMENT HISTORY -->
-        <div class="mpesa-history-section">
-          <div class="section-header">
-            <h3><i class="ri-history-line"></i> Recent Payment Verifications</h3>
-            <button id="clearMpesaHistoryBtn" class="btn btn-outline-danger btn-sm">Clear History</button>
-          </div>
-          <div id="mpesaHistoryGrid" class="mpesa-history-grid">
-            <div class="empty-state">
-              <i class="ri-money-dollar-circle-line"></i>
-              <p>No payment verifications yet</p>
-            </div>
-          </div>
+          <div id="dashPayStatus" class="hidden" style="margin-top:16px;padding:12px 14px;border-radius:8px;font-size:13px;"></div>
         </div>
 
       </div>
@@ -1303,12 +1262,92 @@
   <!-- ZXing Browser Decoder (UMD) -->
   <script src="js/vendor/zxing-library.min.js"
           onerror="this.onerror=null;this.src='https://unpkg.com/@zxing/library@0.20.0/umd/index.min.js'"></script>
+  <script src="https://js.paystack.co/v1/inline.js"></script>
   <script src="js/decoder.js"></script>
-  <script src="js/mpesa.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       if (typeof initDecoder === 'function') initDecoder();
-      if (typeof initMpesaModule === 'function') initMpesaModule();
+
+      async function startDashboardPaystack(channel) {
+        const statusEl = document.getElementById('dashPayStatus');
+        const showStatus = (msg, isErr) => {
+          if (!statusEl) return;
+          statusEl.textContent = msg;
+          statusEl.classList.remove('hidden');
+          statusEl.style.background = isErr ? 'rgba(239,68,68,0.12)' : 'rgba(16,185,129,0.12)';
+          statusEl.style.color = isErr ? '#f87171' : '#34d399';
+          statusEl.style.border = isErr ? '1px solid rgba(239,68,68,0.3)' : '1px solid rgba(16,185,129,0.3)';
+        };
+
+        const token = localStorage.getItem('token');
+        if (!token) {
+          localStorage.setItem('redirectAfterLogin', 'index.html');
+          window.location.href = 'auth.html';
+          return;
+        }
+
+        const plan = document.getElementById('dashPlanSelect')?.value || 'basic';
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+        try {
+          showStatus('Initializing checkout...', false);
+          const [cfgRes, initRes] = await Promise.all([
+            apiFetch('/api/config'),
+            apiFetch('/api/payment/paystack/initialize', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`
+              },
+              body: JSON.stringify({ plan, channel })
+            })
+          ]);
+
+          const cfg = await cfgRes.json().catch(() => ({}));
+          const data = await initRes.json().catch(() => ({}));
+          if (!initRes.ok || !data.success) {
+            showStatus(data.error || 'Could not initialize payment', true);
+            return;
+          }
+
+          if (typeof PaystackPop !== 'undefined' && cfg.paystackPublicKey && user.email) {
+            const handler = PaystackPop.setup({
+              key: cfg.paystackPublicKey,
+              email: user.email,
+              amount: data.amount * 100,
+              currency: data.currency || 'KES',
+              ref: data.reference,
+              channels: [channel === 'card' ? 'card' : 'mobile_money'],
+              callback: async function (resp) {
+                const vRes = await apiFetch('/api/payment/paystack/verify', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`
+                  },
+                  body: JSON.stringify({ reference: resp.reference })
+                });
+                const vData = await vRes.json().catch(() => ({}));
+                if (vRes.ok && vData.success) {
+                  if (vData.user) localStorage.setItem('user', JSON.stringify(vData.user));
+                  if (typeof Auth !== 'undefined') Auth.updateUserInfo();
+                  showStatus('Payment verified! Your credits have been updated.', false);
+                } else {
+                  showStatus(vData.error || 'Verification failed', true);
+                }
+              }
+            });
+            handler.openIframe();
+          } else if (data.authorization_url) {
+            window.location.href = data.authorization_url;
+          }
+        } catch (err) {
+          showStatus('Network error while starting payment. Please try again.', true);
+        }
+      }
+
+      document.getElementById('dashPayMpesaBtn')?.addEventListener('click', () => startDashboardPaystack('mobile_money'));
+      document.getElementById('dashPayCardBtn')?.addEventListener('click', () => startDashboardPaystack('card'));
 
       const params = new URLSearchParams(window.location.search);
       if (params.get('payment') === 'success') {
