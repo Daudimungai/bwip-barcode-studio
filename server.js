@@ -74,20 +74,23 @@ const allowedOrigins = (process.env.CORS_ORIGIN || '')
   .filter(Boolean);
 
 app.use(
-  cors(
-    allowedOrigins.length > 0
-      ? {
-          origin: (origin, callback) => {
-            if (!origin || allowedOrigins.includes(origin)) {
-              return callback(null, true);
-            }
-            return callback(new Error('Not allowed by CORS'));
-          },
-          methods: ['GET', 'POST', 'OPTIONS'],
-          allowedHeaders: ['Content-Type', 'Authorization']
-        }
-      : undefined
-  )
+  cors((req, callback) => {
+    if (allowedOrigins.length === 0) {
+      return callback(null, { origin: true });
+    }
+    const origin = req.header('Origin');
+    const host = req.get('host');
+    const sameOrigin =
+      origin && host && (origin === `https://${host}` || origin === `http://${host}`);
+    if (!origin || sameOrigin || allowedOrigins.includes(origin)) {
+      return callback(null, {
+        origin: true,
+        methods: ['GET', 'POST', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization']
+      });
+    }
+    return callback(new Error('Not allowed by CORS'));
+  })
 );
 
 // Capture raw body for Paystack webhook HMAC-SHA512 signature verification
