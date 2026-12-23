@@ -2826,6 +2826,10 @@ body.theme-light .decode-enhancement-badge {
   border-radius: var(--radius-sm);
 }
 
+.mobile-nav-toggle {
+  display: none;
+}
+
 /* ==================== MOBILE & TABLET RESPONSIVENESS ==================== */
 @media (max-width: 960px) {
   body {
@@ -2854,23 +2858,29 @@ body.theme-light .decode-enhancement-badge {
     gap: 8px;
   }
 
-  .app-nav {
-    order: 3;
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    justify-content: flex-start;
+  .mobile-nav-toggle {
+    display: flex;
   }
 
-  .app-nav::-webkit-scrollbar {
+  .app-nav {
     display: none;
+    order: 3;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 8px;
+  }
+
+  .app-nav.nav-open {
+    display: flex;
   }
 
   .nav-tab {
+    width: 100%;
+    justify-content: flex-start;
     white-space: nowrap;
-    flex-shrink: 0;
-    padding: 8px 12px;
+    padding: 10px 12px;
   }
 
   .studio-layout,

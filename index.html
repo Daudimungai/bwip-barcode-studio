@@ -38,7 +38,7 @@
     </div>
 
     <!-- MAIN TAB NAVIGATION -->
-    <nav class="app-nav">
+    <nav class="app-nav" id="appNav">
       <button class="nav-tab active" data-tab="dlbuilder">
         <i class="ri-id-card-line"></i> AAMVA DL Builder
       </button>
@@ -85,6 +85,9 @@
       </button>
       <button id="helpBtn" class="icon-btn" title="Barcode Format Guide">
         <i class="ri-question-line"></i>
+      </button>
+      <button id="mobileNavToggleBtn" class="icon-btn mobile-nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" title="Menu">
+        <i class="ri-menu-line"></i>
       </button>
     </div>
   </header>
@@ -1356,6 +1359,25 @@
 
       document.getElementById('dashPayMpesaBtn')?.addEventListener('click', () => startDashboardPaystack('mobile_money'));
       document.getElementById('dashPayCardBtn')?.addEventListener('click', () => startDashboardPaystack('card'));
+
+      const mobileNavToggleBtn = document.getElementById('mobileNavToggleBtn');
+      const appNav = document.getElementById('appNav');
+      if (mobileNavToggleBtn && appNav) {
+        const setNavOpen = (open) => {
+          appNav.classList.toggle('nav-open', open);
+          mobileNavToggleBtn.setAttribute('aria-expanded', String(open));
+          const icon = mobileNavToggleBtn.querySelector('i');
+          if (icon) {
+            icon.className = open ? 'ri-close-line' : 'ri-menu-line';
+          }
+        };
+        mobileNavToggleBtn.addEventListener('click', () => {
+          setNavOpen(!appNav.classList.contains('nav-open'));
+        });
+        appNav.querySelectorAll('.nav-tab').forEach((tab) => {
+          tab.addEventListener('click', () => setNavOpen(false));
+        });
+      }
 
       const params = new URLSearchParams(window.location.search);
       if (params.get('payment') === 'success') {
