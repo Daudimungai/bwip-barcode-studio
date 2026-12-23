@@ -11,7 +11,9 @@ const { pathToFileURL } = require('url');
 const bcrypt = require('bcryptjs');
 
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, '../database.sqlite');
-const TURSO_DATABASE_URL = (process.env.TURSO_DATABASE_URL || '').trim();
+const TURSO_DATABASE_URL = (process.env.TURSO_DATABASE_URL || '')
+  .trim()
+  .replace(/^turso:\/\//i, 'libsql://');
 const TURSO_AUTH_TOKEN = (process.env.TURSO_AUTH_TOKEN || '').trim();
 
 const connectionUrl = TURSO_DATABASE_URL || pathToFileURL(path.resolve(DB_PATH)).href;
