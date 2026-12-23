@@ -2821,7 +2821,156 @@ body.theme-light .decode-enhancement-badge {
   font-size: 12px;
   color: var(--accent-primary);
   font-weight: 600;
-  background: rgba(99, 102, 241, 0.1);
+  background: rgba(37, 99, 235, 0.12);
   padding: 4px 8px;
   border-radius: var(--radius-sm);
+}
+
+/* ==================== MOBILE & TABLET RESPONSIVENESS ==================== */
+@media (max-width: 960px) {
+  body {
+    height: auto;
+    min-height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .app-container,
+  .tab-pane,
+  #tab-studio {
+    overflow: visible;
+    height: auto;
+  }
+
+  .app-header {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 14px;
+  }
+
+  .header-actions {
+    margin-left: auto;
+    gap: 8px;
+  }
+
+  .app-nav {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    justify-content: flex-start;
+  }
+
+  .app-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-tab {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 8px 12px;
+  }
+
+  .studio-layout,
+  .batch-layout {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+
+  .studio-sidebar {
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+    max-height: none;
+    overflow: visible;
+  }
+
+  .studio-preview,
+  .preview-stage,
+  .canvas-wrapper {
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .studio-preview canvas,
+  .studio-preview svg,
+  .pro-barcode-output-card canvas,
+  .dl-preview canvas {
+    max-width: 100%;
+    height: auto !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .brand-sub {
+    display: none;
+  }
+
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+  }
+
+  .brand-name {
+    font-size: 16px;
+  }
+
+  .user-info {
+    padding: 4px 10px;
+    gap: 6px;
+  }
+
+  .user-name {
+    max-width: 90px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .presets-container,
+  .batch-container,
+  .print-container,
+  .history-container,
+  .mpesa-container,
+  .dl-container,
+  .decoder-container {
+    padding: 14px;
+  }
+
+  .presets-grid,
+  .batch-grid,
+  .history-grid,
+  .mpesa-history-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card .field {
+    grid-column: span 1 !important;
+  }
+
+  .print-sheet-paper {
+    width: 100%;
+    min-height: auto;
+    padding: 12px;
+  }
+
+  .print-labels-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .modal-dialog,
+  .modal-content {
+    width: calc(100vw - 24px);
+    max-width: none;
+    margin: 12px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }

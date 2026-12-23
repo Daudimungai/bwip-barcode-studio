@@ -391,6 +391,16 @@
       font-weight: 600;
       color: var(--text-secondary);
     }
+
+    @media (max-width: 600px) {
+      .payment-container { padding: 20px 12px 40px; }
+      .payment-header h1 { font-size: 24px; }
+      .order-summary, .payment-form-section { padding: 18px; }
+      .payment-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .payment-card { padding: 16px 12px; }
+      .summary-total { font-size: 20px; }
+      input, select { font-size: 16px; }
+    }
   </style>
 </head>
 <body>
