@@ -59,7 +59,7 @@ const Auth = {
             const rawEnd = user.trial_ends_at ? String(user.trial_ends_at) : '';
             const endIso = rawEnd.includes('T') ? rawEnd : `${rawEnd.replace(' ', 'T')}Z`;
             const daysLeft = Math.max(1, Math.ceil((Date.parse(endIso) - Date.now()) / (24 * 60 * 60 * 1000)));
-            userCredits.textContent = `🎉 Trial (${daysLeft}d left)`;
+            userCredits.textContent = `🎉 Free Plan (${daysLeft}d left)`;
           } else {
             userCredits.textContent = `${Number(user.credits).toFixed(2).replace(/\.00$/, '')} credits`;
           }

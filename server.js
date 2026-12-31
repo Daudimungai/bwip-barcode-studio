@@ -555,6 +555,31 @@ app.get('/api/auth/me', authenticateToken, async (req, res) => {
   }
 });
 
+app.post('/api/auth/claim-trial', authenticateToken, async (req, res) => {
+  try {
+    const result = await User.activateTrial(req.user.id);
+    if (!result) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    if (result.status === 'already_used') {
+      return res.status(400).json({
+        error: 'Free trial has already been used for this account.',
+        user: serializeUser(result.user)
+      });
+    }
+
+    return res.json({
+      success: true,
+      status: result.status,
+      user: serializeUser(result.user)
+    });
+  } catch (error) {
+    console.error('Claim trial error:', error);
+    return res.status(500).json({ error: 'Failed to activate free plan' });
+  }
+});
+
 // ==================== PAYMENT API ====================
 
 // M-Pesa Payment (Never auto-approves without real Daraja confirmation)

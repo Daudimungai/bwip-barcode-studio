@@ -207,6 +207,27 @@ const User = {
     return changes;
   },
 
+  activateTrial: async (userId) => {
+    const user = await User.findById(userId);
+    if (!user) return null;
+
+    if (user.lifetime_access === 1 || isTrialActive(user)) {
+      return { status: 'already_active', user };
+    }
+
+    if (user.trial_ends_at) {
+      return { status: 'already_used', user };
+    }
+
+    const trialEndsAt = formatUtcSqliteDatetime(new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000));
+    await executeWrite(
+      "UPDATE users SET plan = 'free', trial_ends_at = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+      [trialEndsAt, userId]
+    );
+    const updatedUser = await User.findById(userId);
+    return { status: 'activated', user: updatedUser };
+  },
+
   addCredits: async (userId, amount) => {
     const { changes } = await executeWrite(
       "UPDATE users SET credits = ROUND(credits + ?, 2), plan = CASE WHEN plan = 'free' THEN 'per-service' ELSE plan END, updated_at = CURRENT_TIMESTAMP WHERE id = ?",

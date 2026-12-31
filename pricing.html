@@ -284,7 +284,8 @@
           <li><i class="ri-checkbox-circle-line"></i> No card required to claim</li>
         </ul>
 
-        <button class="btn-primary" style="background: linear-gradient(90deg, #b91c1c 0%, #166534 100%);" onclick="startFreeTrial()">Claim 7-Day Free Trial</button>
+        <button class="btn-primary" id="freePlanBtn" style="background: linear-gradient(90deg, #b91c1c 0%, #166534 100%);" onclick="startFreeTrial()">Claim 7-Day Free Trial</button>
+        <p id="freePlanStatus" style="margin-top: 10px; font-size: 12.5px; color: #10b981; text-align: center; display: none;"></p>
       </div>
 
       <!-- Basic Pack -->
@@ -383,20 +384,117 @@
     </div>
   </div>
   
+  <script src="js/config.js"></script>
   <script>
     function selectPlan(plan) {
       localStorage.setItem('selectedPlan', plan);
       window.location.href = 'payment.html';
     }
 
-    function startFreeTrial() {
-      if (localStorage.getItem('token')) {
-        window.location.href = 'index.html';
-      } else {
-        localStorage.setItem('redirectAfterLogin', 'index.html');
-        window.location.href = 'auth.html';
+    function updateFreePlanUI(user) {
+      const btn = document.getElementById('freePlanBtn');
+      const status = document.getElementById('freePlanStatus');
+      if (!btn || !status || !user) return;
+
+      if (user.lifetime_access === 1) {
+        btn.textContent = 'Active: Lifetime Plan — Go to App';
+        status.textContent = 'You already have unlimited Lifetime Access.';
+        status.style.display = 'block';
+        return;
+      }
+
+      if (user.trial_active) {
+        const rawEnd = user.trial_ends_at ? String(user.trial_ends_at) : '';
+        const endIso = rawEnd.includes('T') ? rawEnd : `${rawEnd.replace(' ', 'T')}Z`;
+        const daysLeft = Math.max(1, Math.ceil((Date.parse(endIso) - Date.now()) / (24 * 60 * 60 * 1000)));
+        btn.textContent = `Continue on Free Plan (${daysLeft}d left)`;
+        status.textContent = `✓ Free Plan active (${daysLeft} day${daysLeft === 1 ? '' : 's'} remaining) — all free features unlocked.`;
+        status.style.display = 'block';
+        return;
+      }
+
+      if (user.trial_ends_at) {
+        btn.textContent = 'Free Trial Ended';
+        btn.disabled = true;
+        btn.style.opacity = '0.6';
+        btn.style.cursor = 'not-allowed';
+        status.textContent = 'Your 7-day free trial has ended. Choose Lifetime or a Credit Pack below.';
+        status.style.color = '#f59e0b';
+        status.style.display = 'block';
       }
     }
+
+    async function syncPricingUserState() {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+      try {
+        const res = await apiFetch('/api/auth/me', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const user = await res.json();
+          localStorage.setItem('user', JSON.stringify(user));
+          updateFreePlanUI(user);
+        }
+      } catch (err) {
+        console.error('Failed to check current plan:', err);
+      }
+    }
+
+    async function startFreeTrial() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        localStorage.setItem('redirectAfterLogin', 'index.html');
+        window.location.href = 'auth.html';
+        return;
+      }
+
+      const btn = document.getElementById('freePlanBtn');
+      const status = document.getElementById('freePlanStatus');
+      if (btn) btn.disabled = true;
+
+      try {
+        const res = await apiFetch('/api/auth/claim-trial', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        if (res.status === 401 || res.status === 403) {
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          localStorage.setItem('redirectAfterLogin', 'index.html');
+          window.location.href = 'auth.html';
+          return;
+        }
+
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.user) {
+          localStorage.setItem('user', JSON.stringify(data.user));
+          updateFreePlanUI(data.user);
+          window.location.href = 'index.html';
+          return;
+        }
+
+        if (data.user) {
+          localStorage.setItem('user', JSON.stringify(data.user));
+          updateFreePlanUI(data.user);
+        } else if (status) {
+          status.textContent = data.error || 'Unable to activate free plan.';
+          status.style.color = '#ef4444';
+          status.style.display = 'block';
+        }
+      } catch (err) {
+        if (status) {
+          status.textContent = 'Network error. Please try again.';
+          status.style.color = '#ef4444';
+          status.style.display = 'block';
+        }
+      } finally {
+        if (btn && btn.textContent !== 'Free Trial Ended') btn.disabled = false;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', syncPricingUserState);
   </script>
 </body>
 </html>

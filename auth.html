@@ -416,9 +416,11 @@
         if (response.ok) {
           if (data.token) localStorage.setItem('token', data.token);
           if (data.user) localStorage.setItem('user', JSON.stringify(data.user));
-          showSuccess('Account created! Redirecting to pricing...');
+          showSuccess('Account created! Free Plan (7-day trial) activated. Redirecting...');
           setTimeout(() => {
-            window.location.href = 'pricing.html';
+            const redirectUrl = localStorage.getItem('redirectAfterLogin') || 'index.html';
+            localStorage.removeItem('redirectAfterLogin');
+            window.location.href = redirectUrl;
           }, 1500);
         } else {
           showError(data.error || 'Signup failed');
