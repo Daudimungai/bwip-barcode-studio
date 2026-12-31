@@ -21,7 +21,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 
   <!-- Application Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=1.0.4">
+  <link rel="stylesheet" href="styles.css?v=1.0.5">
 </head>
 <body class="theme-dark">
 
@@ -91,6 +91,18 @@
       </button>
     </div>
   </header>
+
+  <!-- Subtle Christmas Snowfall -->
+  <div class="snow-layer" aria-hidden="true">
+    <span>❄</span><span>❅</span><span>❄</span><span>❆</span><span>❄</span><span>❅</span><span>❄</span><span>❆</span><span>❄</span>
+  </div>
+
+  <!-- CHRISTMAS OFFER BANNER -->
+  <div class="christmas-banner" id="christmasBanner">
+    <span>🎄 <strong>Christmas Offer for New Users:</strong> Enjoy a <strong>7-Day Free Trial</strong> on all barcode exports — no card required.</span>
+    <a href="auth.html" class="christmas-banner-cta">Claim Free Gift</a>
+    <button type="button" class="christmas-banner-close" id="closeChristmasBanner" aria-label="Dismiss banner">&times;</button>
+  </div>
 
   <!-- MAIN APP CONTAINER -->
   <main class="app-container">
@@ -1359,6 +1371,10 @@
 
       document.getElementById('dashPayMpesaBtn')?.addEventListener('click', () => startDashboardPaystack('mobile_money'));
       document.getElementById('dashPayCardBtn')?.addEventListener('click', () => startDashboardPaystack('card'));
+
+      document.getElementById('closeChristmasBanner')?.addEventListener('click', () => {
+        document.getElementById('christmasBanner')?.remove();
+      });
 
       const mobileNavToggleBtn = document.getElementById('mobileNavToggleBtn');
       const appNav = document.getElementById('appNav');

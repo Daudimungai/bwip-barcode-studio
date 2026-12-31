@@ -59,7 +59,7 @@ const Auth = {
             const rawEnd = user.trial_ends_at ? String(user.trial_ends_at) : '';
             const endIso = rawEnd.includes('T') ? rawEnd : `${rawEnd.replace(' ', 'T')}Z`;
             const daysLeft = Math.max(1, Math.ceil((Date.parse(endIso) - Date.now()) / (24 * 60 * 60 * 1000)));
-            userCredits.textContent = `7-Day Trial (${daysLeft}d left)`;
+            userCredits.textContent = `🎄 Trial (${daysLeft}d left)`;
           } else {
             userCredits.textContent = `${Number(user.credits).toFixed(2).replace(/\.00$/, '')} credits`;
           }
@@ -197,11 +197,13 @@ const Auth = {
 
     const modal = document.createElement('div');
     modal.className = 'modal-overlay';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
     modal.innerHTML = `
       <div class="modal-content">
         <div class="modal-header">
           <h3><i class="ri-money-dollar-circle-line"></i> ${needsLogin ? 'Login Required' : 'Credits Required'}</h3>
-          <button class="close-modal-btn" type="button"><i class="ri-close-line"></i></button>
+          <button class="close-modal-btn" type="button" aria-label="Close"><i class="ri-close-line"></i></button>
         </div>
         <div class="modal-body">
           ${
@@ -211,7 +213,7 @@ const Auth = {
           }
           <p>Available plans:</p>
           <ul>
-            <li><strong>Free Tier:</strong> 7-day free trial included on new accounts</li>
+            <li><strong>🎄 Christmas Offer:</strong> 7-day free trial for new accounts</li>
             <li><strong>Basic Pack:</strong> KES 450 for 3 credits (packs up to KES 4,000)</li>
             <li><strong>Lifetime Access:</strong> KES 4,500 one-time payment for unlimited access</li>
           </ul>
@@ -227,9 +229,23 @@ const Auth = {
       </div>
     `;
 
+    document.documentElement.classList.add('modal-open');
+    document.body.classList.add('modal-open');
     document.body.appendChild(modal);
 
-    const removeModal = () => modal.remove();
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') removeModal();
+    };
+    const removeModal = () => {
+      document.removeEventListener('keydown', onKeyDown);
+      modal.remove();
+      if (!document.querySelector('.modal-overlay:not(.hidden), .modal-backdrop:not(.hidden)')) {
+        document.documentElement.classList.remove('modal-open');
+        document.body.classList.remove('modal-open');
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown);
     modal.querySelector('.close-modal-btn')?.addEventListener('click', removeModal);
     modal.querySelector('.close-action-btn')?.addEventListener('click', removeModal);
     modal.querySelector('.go-auth-btn')?.addEventListener('click', () => {
@@ -242,6 +258,8 @@ const Auth = {
     modal.addEventListener('click', (e) => {
       if (e.target === modal) removeModal();
     });
+
+    (modal.querySelector('.go-auth-btn') || modal.querySelector('.go-pricing-btn') || modal.querySelector('.close-modal-btn'))?.focus();
   }
 };
 

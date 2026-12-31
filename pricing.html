@@ -39,7 +39,7 @@
     
     .pricing-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
       gap: 24px;
       max-width: 1200px;
       margin: 0 auto;
@@ -223,6 +223,26 @@
       color: var(--text-secondary);
     }
 
+    .pricing-card.christmas-offer {
+      border: 2px solid #dc2626;
+      background: linear-gradient(145deg, rgba(185, 28, 28, 0.14) 0%, rgba(22, 101, 52, 0.12) 55%, var(--bg-card) 100%);
+      box-shadow: 0 10px 28px rgba(185, 28, 28, 0.18);
+    }
+
+    .pricing-card.christmas-offer::before {
+      content: 'CHRISTMAS GIFT';
+      position: absolute;
+      top: 14px;
+      right: -34px;
+      background: linear-gradient(90deg, #b91c1c, #166534);
+      color: #fde68a;
+      padding: 4px 36px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      transform: rotate(45deg);
+    }
+
     @media (max-width: 600px) {
       .pricing-container { padding: 24px 14px 44px; }
       .pricing-header h1 { font-size: 26px; }
@@ -234,30 +254,37 @@
   </style>
 </head>
 <body>
+  <div class="snow-layer" aria-hidden="true">
+    <span>❄</span><span>❅</span><span>❄</span><span>❆</span><span>❄</span><span>❅</span><span>❄</span><span>❆</span><span>❄</span>
+  </div>
+  <div class="christmas-banner">
+    <span>🎄 <strong>Merry Christmas!</strong> New to BarCraft? Sign up today and unlock your <strong>7-Day Free Trial</strong> automatically.</span>
+    <a href="auth.html" class="christmas-banner-cta">Claim Gift</a>
+  </div>
   <div class="pricing-container">
     <div class="pricing-header">
       <h1><i class="ri-price-tag-3-line"></i> Plans &amp; Credits</h1>
-      <p>Start with a 7-day free trial, then top up credits as needed or unlock lifetime access</p>
+      <p>Start with our 7-day Christmas free trial, then top up credits as needed or unlock lifetime access</p>
     </div>
     
     <div class="pricing-grid">
-      <!-- Free Tier (7-Day Trial) -->
-      <div class="pricing-card">
-        <div class="pricing-icon">
-          <i class="ri-gift-line"></i>
+      <!-- Free Tier (7-Day Trial - Christmas Offer) -->
+      <div class="pricing-card christmas-offer">
+        <div class="pricing-icon" style="background: linear-gradient(135deg, #b91c1c 0%, #166534 100%);">
+          <i class="ri-gift-2-line"></i>
         </div>
-        <h3 class="pricing-name">Free Tier</h3>
+        <h3 class="pricing-name">Christmas Newbie Offer</h3>
         <div class="pricing-price">KES 0 <span>/7 days</span></div>
-        <p class="pricing-description">7-day free trial included with every new account</p>
+        <p class="pricing-description">Our holiday gift to new accounts — try every feature free</p>
 
         <ul class="pricing-features">
-          <li><i class="ri-checkbox-circle-line"></i> Free barcode exports for 7 days</li>
-          <li><i class="ri-checkbox-circle-line"></i> All 100+ barcode symbologies</li>
-          <li><i class="ri-checkbox-circle-line"></i> Live preview &amp; AAMVA DL Builder</li>
-          <li><i class="ri-checkbox-circle-line"></i> No card required to start</li>
+          <li><i class="ri-checkbox-circle-line"></i> 7 days of free barcode exports</li>
+          <li><i class="ri-checkbox-circle-line"></i> AAMVA DL Builder &amp; 100+ symbologies</li>
+          <li><i class="ri-checkbox-circle-line"></i> Live preview, batch &amp; print sheets</li>
+          <li><i class="ri-checkbox-circle-line"></i> No card required to claim</li>
         </ul>
 
-        <button class="btn-outline" onclick="startFreeTrial()">Start 7-Day Free Trial</button>
+        <button class="btn-primary" style="background: linear-gradient(90deg, #b91c1c 0%, #166534 100%);" onclick="startFreeTrial()">Claim 7-Day Free Trial</button>
       </div>
 
       <!-- Basic Pack -->

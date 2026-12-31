@@ -7,8 +7,17 @@
   <link rel="stylesheet" href="styles.css">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
   <style>
+    html, body {
+      height: auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
     .auth-container {
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -199,14 +208,34 @@
     .form-group {
       position: relative;
     }
+
+    @media (max-width: 480px) {
+      .auth-container {
+        padding: 14px;
+      }
+
+      .auth-card {
+        padding: 24px 18px;
+      }
+
+      .auth-header h1 {
+        font-size: 24px;
+      }
+    }
   </style>
 </head>
 <body>
+  <div class="snow-layer" aria-hidden="true">
+    <span>❄</span><span>❅</span><span>❄</span><span>❆</span><span>❄</span><span>❅</span><span>❄</span><span>❆</span><span>❄</span>
+  </div>
   <div class="auth-container">
     <div class="auth-card">
       <div class="auth-header">
         <h1><i class="ri-barcode-box-line"></i> BarCraft</h1>
-        <p>Sign in or create an account — 7-day free trial included</p>
+        <p>🎄 Christmas Offer: New accounts get <strong>7 days free</strong></p>
+      </div>
+      <div style="background:linear-gradient(90deg,rgba(185,28,28,0.18),rgba(22,101,52,0.18));border:1px solid rgba(251,191,36,0.35);color:#fde68a;border-radius:8px;padding:10px 12px;font-size:12.5px;margin-bottom:18px;text-align:center;">
+        🎁 Sign up today and unwrap <strong>7 days of free barcode &amp; DL exports</strong> — no card needed.
       </div>
       
       <div class="auth-tabs">
