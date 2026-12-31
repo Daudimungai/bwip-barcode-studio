@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BarCraft — Barcode, QR &amp; ID Label Generator</title>
   <meta name="description" content="Generate, verify, and print 100+ barcode symbologies, QR codes, and AAMVA driver license PDF417 labels.">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BarCraft">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,6 +86,9 @@
       </button>
       <button id="loginBtn" class="icon-btn" title="Login">
         <i class="ri-login-box-line"></i>
+      </button>
+      <button id="installAppBtn" class="icon-btn hidden" type="button" title="Install Web App" aria-label="Install Web App">
+        <i class="ri-download-cloud-2-line"></i>
       </button>
       <button id="themeToggleBtn" class="icon-btn" title="Toggle Light/Dark Theme">
         <i class="ri-sun-line"></i>
@@ -1404,6 +1414,48 @@
         document.body.appendChild(banner);
         setTimeout(() => banner.remove(), 4000);
         window.history.replaceState({}, '', window.location.pathname);
+      }
+
+      // PWA Service Worker & Install Prompt
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('Service worker registration failed:', err);
+        });
+      }
+
+      let deferredInstallPrompt = null;
+      const installAppBtn = document.getElementById('installAppBtn');
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+      if (!isStandalone && installAppBtn) {
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          installAppBtn.classList.remove('hidden');
+        });
+
+        if (isIos) {
+          installAppBtn.classList.remove('hidden');
+        }
+
+        installAppBtn.addEventListener('click', async () => {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice.outcome === 'accepted') {
+              installAppBtn.classList.add('hidden');
+            }
+            deferredInstallPrompt = null;
+          } else if (isIos) {
+            alert('To install BarCraft on iOS: tap the Share button in Safari, then choose "Add to Home Screen".');
+          }
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredInstallPrompt = null;
+          installAppBtn.classList.add('hidden');
+        });
       }
     });
   </script>
