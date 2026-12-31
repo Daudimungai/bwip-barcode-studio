@@ -59,7 +59,7 @@ const Auth = {
             const rawEnd = user.trial_ends_at ? String(user.trial_ends_at) : '';
             const endIso = rawEnd.includes('T') ? rawEnd : `${rawEnd.replace(' ', 'T')}Z`;
             const daysLeft = Math.max(1, Math.ceil((Date.parse(endIso) - Date.now()) / (24 * 60 * 60 * 1000)));
-            userCredits.textContent = `🎄 Trial (${daysLeft}d left)`;
+            userCredits.textContent = `🎉 Trial (${daysLeft}d left)`;
           } else {
             userCredits.textContent = `${Number(user.credits).toFixed(2).replace(/\.00$/, '')} credits`;
           }
@@ -213,7 +213,7 @@ const Auth = {
           }
           <p>Available plans:</p>
           <ul>
-            <li><strong>🎄 Christmas Offer:</strong> 7-day free trial for new accounts</li>
+            <li><strong>🎉 New Year Offer:</strong> 7-day free trial for new accounts</li>
             <li><strong>Basic Pack:</strong> KES 450 for 3 credits (packs up to KES 4,000)</li>
             <li><strong>Lifetime Access:</strong> KES 4,500 one-time payment for unlimited access</li>
           </ul>
