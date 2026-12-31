@@ -76,6 +76,20 @@ const PLANS = {
   }
 };
 
+app.disable('x-powered-by');
+
+// Security headers
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
+  if (IS_PRODUCTION && (req.secure || req.headers['x-forwarded-proto'] === 'https')) {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  next();
+});
+
 // CORS configuration (supports comma-separated CORS_ORIGIN for split GitHub Pages + API hosting)
 const allowedOrigins = (process.env.CORS_ORIGIN || '')
   .split(',')
@@ -84,14 +98,12 @@ const allowedOrigins = (process.env.CORS_ORIGIN || '')
 
 app.use(
   cors((req, callback) => {
-    if (allowedOrigins.length === 0) {
-      return callback(null, { origin: true });
-    }
     const origin = req.header('Origin');
     const host = req.get('host');
     const sameOrigin =
       origin && host && (origin === `https://${host}` || origin === `http://${host}`);
-    if (!origin || sameOrigin || allowedOrigins.includes(origin)) {
+
+    if (!origin || sameOrigin || allowedOrigins.includes(origin) || (!IS_PRODUCTION && allowedOrigins.length === 0)) {
       return callback(null, {
         origin: true,
         methods: ['GET', 'POST', 'OPTIONS'],
@@ -102,9 +114,59 @@ app.use(
   })
 );
 
+// Lightweight in-memory rate limiter for auth & payment endpoints
+function createRateLimiter({ windowMs, max, message }) {
+  const hits = new Map();
+  const cleanup = setInterval(() => {
+    const now = Date.now();
+    for (const [key, entry] of hits.entries()) {
+      if (entry.resetAt <= now) hits.delete(key);
+    }
+  }, windowMs);
+  if (cleanup.unref) cleanup.unref();
+
+  return (req, res, next) => {
+    const key = req.ip || req.socket?.remoteAddress || 'unknown';
+    const now = Date.now();
+    let entry = hits.get(key);
+    if (!entry || entry.resetAt <= now) {
+      entry = { count: 0, resetAt: now + windowMs };
+      hits.set(key, entry);
+    }
+    entry.count += 1;
+    if (entry.count > max) {
+      const retryAfterSec = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+      res.setHeader('Retry-After', String(retryAfterSec));
+      return res.status(429).json({ error: message });
+    }
+    next();
+  };
+}
+
+const authRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  message: 'Too many authentication attempts. Please try again in 15 minutes.'
+});
+
+const paymentRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  message: 'Too many payment requests. Please wait a few minutes and try again.'
+});
+
+app.use('/api/auth/login', authRateLimiter);
+app.use('/api/auth/signup', authRateLimiter);
+app.use('/api/auth/forgot-password', authRateLimiter);
+app.use('/api/auth/reset-password', authRateLimiter);
+app.use('/api/mpesa/verify', paymentRateLimiter);
+app.use('/api/payment/paystack/initialize', paymentRateLimiter);
+app.use('/api/payment/paystack/verify', paymentRateLimiter);
+
 // Capture raw body for Paystack webhook HMAC-SHA512 signature verification
 app.use(
   express.json({
+    limit: '1mb',
     verify: (req, _res, buf) => {
       req.rawBody = buf;
     }
@@ -139,15 +201,31 @@ const authenticateToken = (req, res, next) => {
   });
 };
 
+// Block sensitive backend, database, config, and dotfile paths from static serving
+const BLOCKED_STATIC_PATTERNS = [
+  /(^|\/)\./i,
+  /^\/(server\.js|package(-lock)?\.json|test-aamva-export\.js|git)$/i,
+  /^\/js\/database\.js$/i,
+  /\.(sqlite|sqlite3|db|log|md|env)(\?.*)?$/i
+];
+
+app.use((req, res, next) => {
+  if (req.path.startsWith('/api/')) return next();
+  if (BLOCKED_STATIC_PATTERNS.some((re) => re.test(req.path))) {
+    return res.status(404).send('Not found');
+  }
+  next();
+});
+
 // Serve static files with no-cache headers for instant updates
 const staticOptions = {
+  dotfiles: 'deny',
   etag: false,
   setHeaders: (res) => {
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   }
 };
 app.use(express.static(path.join(__dirname), staticOptions));
-app.use('/node_modules', express.static(path.join(__dirname, 'node_modules'), staticOptions));
 app.use('/vendor', express.static(path.join(__dirname, 'node_modules/bwip-js/dist'), staticOptions));
 
 // M-Pesa Configuration
